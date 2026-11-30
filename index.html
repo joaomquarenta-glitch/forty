@@ -246,7 +246,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · atualizar · v9</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · sem letra · v10</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -463,7 +463,6 @@ const PLAYLISTS=[
   {id:'mix',name:'Todas as décadas'},
   ...DECADES,
   {id:'pimba',name:'Pimba'},
-  {id:'letra',name:'Completa a letra'},
   {id:'covers',name:'Covers: adivinha o original'},
   {id:'top',name:'Top do momento',path:'/chart/0/tracks?limit=100'},
   {id:'artist',name:'Um artista à escolha',path:null}
@@ -640,7 +639,7 @@ const audio=new Audio();audio.preload='auto';
 let stopTimer=null,progRAF=null;
 
 // ---------- home ----------
-function renderHome(){
+function renderHome(){if(!PLAYLISTS.some(p=>p.id===S.playlist))S.playlist='mix';
   $('best-score').textContent=fmt(store.get('best',0));
   $('best-streak').textContent=store.get('bestStreak',0);
   $('playlists').innerHTML=PLAYLISTS.map(p=>`<button class="chip${p.id===S.playlist?' on':''}" data-pl="${p.id}" aria-pressed="${p.id===S.playlist}">${esc(p.name)}</button>`).join('');
@@ -862,7 +861,6 @@ async function loadCovers(){
 }
 async function loadTracks(){
   const g=genre();
-  if(S.playlist==='letra')return loadLyricsGame();
   if(S.playlist==='covers')return loadCovers();
   if(S.playlist==='pimba')return loadPimba();
   if(S.playlist==='mix')return loadCurated(DECADES.map(d=>d.id),g.id);
