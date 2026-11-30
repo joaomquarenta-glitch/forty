@@ -246,7 +246,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · sem letra · v10</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · covers e pimba · v11</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -440,6 +440,8 @@ const LEVELS=[
   {id:'medio',secs:5,name:'Médio',color:'#A98BFF',title:350,artist:200,both:700},
   {id:'facil',secs:7,name:'Muito Fácil',color:'#C4FF4D',title:150,artist:100,both:300}
 ];
+// covers have a single level: 10 s from the loudest part of the preview (usually the sung chorus)
+const COVER_LVL={id:'covers',secs:10,name:'Covers',color:'#58E9FF',title:350,artist:200,both:700};
 const DECADES=[
   {id:'60s',y:'60s',name:'Anos 60',q:['60s hits','best of 60s','sixties']},
   {id:'70s',y:'70s',name:'Anos 70',q:['70s hits','best of 70s','seventies']},
@@ -672,11 +674,12 @@ function openLevels(){
   renderLevels();show('level');
 }
 function renderLevels(){
-  $('levels').innerHTML=LEVELS.map(l=>{const on=l.id===S.level;return `<button class="level${on?' on':''}" data-lv="${l.id}" aria-pressed="${on}" style="${on?`border-color:${l.color};box-shadow:0 14px 40px -16px ${l.color}`:''}"><span class="n" style="color:${l.color}">${l.secs}<small>s</small></span><span class="t"><b>${l.name}</b><span>Até ${fmt(l.both)} pontos por ronda</span></span><span class="dot" style="${on?`background:${l.color};border-color:${l.color};box-shadow:0 0 14px ${l.color}`:''}" aria-hidden="true"></span></button>`}).join('');
-  $('start').textContent='Começar · '+lvl().name;
+  $('levels').innerHTML=(S.playlist==='covers'?[COVER_LVL]:LEVELS).map(l=>{const on=S.playlist==='covers'||l.id===S.level;return `<button class="level${on?' on':''}" data-lv="${l.id}" aria-pressed="${on}" style="${on?`border-color:${l.color};box-shadow:0 14px 40px -16px ${l.color}`:''}"><span class="n" style="color:${l.color}">${l.secs}<small>s</small></span><span class="t"><b>${l.name}</b><span>Até ${fmt(l.both)} pontos por ronda</span></span><span class="dot" style="${on?`background:${l.color};border-color:${l.color};box-shadow:0 0 14px ${l.color}`:''}" aria-hidden="true"></span></button>`}).join('');
+  $('start').textContent='Começar · '+(S.playlist==='covers'?COVER_LVL.name:LEVELS.find(l=>l.id===S.level).name);
 }
-const lvl=()=>LEVELS.find(l=>l.id===S.level);
-$('levels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;S.level=b.dataset.lv;store.set('level',S.level);vibrate(10);renderLevels()});
+const isCovers=()=>{const t=S.current||(S.tracks&&S.tracks[0]);return screen==='level'||screen==='home'?S.playlist==='covers':!!(t&&t._orig)};
+const lvl=()=>isCovers()?COVER_LVL:LEVELS.find(l=>l.id===S.level);
+$('levels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b||b.dataset.lv==='covers')return;S.level=b.dataset.lv;store.set('level',S.level);vibrate(10);renderLevels()});
 $('start').onclick=startGame;
 
 // ---------- load tracks ----------
@@ -786,17 +789,26 @@ async function loadCurated(decIds,gid){
 }
 // ---------- Pimba: the most played songs on Deezer of each classic pimba artist ----------
 const PIMBA=['Emanuel','Rosinha','Augusto Canário','Quim Barreiros','Marco Paulo','Toy','José Malhoa','Ágata','Romana','Ruth Marlene','Mónica Sintra','Saúl','Marante','Nel Monteiro','Jorge Ferreira','Roberto Leal','Graciano Saga','Cândida Branca Flor','Ana Malhoa','Iran Costa','Quim Roscas & Zeca Estacionâncio','Broa de Mel','Tony Carreira','Fernando Correia Marques','Clemente','Zé Amaro'].filter((v,i,a)=>a.indexOf(v)===i);
+// the big hits of each pimba singer; for the others, only their 5 most played songs on Deezer
+const PIMBA_HITS={'Quim Barreiros':['A Garagem da Vizinha','Bacalhau à Portuguesa','Mestre de Culinária','Chupa Teresa','A Cabritinha'],
+ 'Marco Paulo':['Eu Tenho Dois Amores','Joana','Ninguém, Ninguém','Sem Ti','Maravilhoso Coração'],
+ 'Toy':['Coração Não Tem Idade','Chama o António'],'José Malhoa':['Baile de Verão'],'Ágata':['Comunhão de Bens'],
+ 'Mónica Sintra':['Na Minha Cama Durmo Eu','Afinal Havia Outra'],'Roberto Leal':['Arrebita','Bate o Pé'],
+ 'Ana Malhoa':['Turbinada'],'Tony Carreira':['Sonhos de Menino','Depois de Ti (Mais Nada)','Já Que Te Vais','Ai Destino'],
+ 'Emanuel':['Pimba Pimba','Nós Pimba'],'Iran Costa':['O Bicho']};
 async function pimbaPick(name,recent){
   try{
     const r=await dz('/search/artist?limit=8&q='+encodeURIComponent(name));
     const list=(r.data||[]).filter(a=>a&&a.id);
     const a=list.find(a=>norm(a.name)===norm(name))||list.filter(a=>sameArtist(name,a.name)).sort((x,y)=>(y.nb_fan||0)-(x.nb_fan||0))[0];
     if(!a)return null;
-    const t=await dz('/artist/'+a.id+'/top?limit=30');
+    const t=await dz('/artist/'+a.id+'/top?limit=50');
     const ok=(t.data||[]).filter(x=>x&&x.preview&&x.readable!==false&&x.artist&&(x.artist.id===a.id||sameArtist(name,x.artist.name))&&!BAD_VER.test(x.title||''));
     if(!ok.length)return null;
-    const fresh=ok.filter(x=>!recent.has(pairKey(a.name,x.title_short||x.title)));
-    const pool=(fresh.length?fresh:ok).slice(0,20);
+    const hits=(PIMBA_HITS[name]||[]).map(h=>ok.find(x=>similar(h,x.title_short||x.title))).filter(Boolean);
+    const best=[...hits,...ok.slice(0,5)].filter((x,i,arr)=>arr.indexOf(x)===i);
+    const fresh=best.filter(x=>!recent.has(pairKey(a.name,x.title_short||x.title)));
+    const pool=fresh.length?fresh:best;
     const pick=pool[Math.floor(Math.random()*pool.length)];
     pick._decade='Pimba';pick._key=pairKey(a.name,pick.title_short||pick.title);return pick;
   }catch(e){return null}
@@ -1089,7 +1101,7 @@ $('pause').onclick=()=>{stopAudio();saveGame(S.i);renderHome();show('home');toas
 function startRound(){
   stopAudio();stopClock();
   const t=S.tracks[S.i];S.current=t;S.secs=lvl().secs;S.extra=false;S.played=false;S.locked=[];S.answerer=S.mode==='solo'?0:-1;S.listenEnd=0;
-  audio.src=t.preview;audio.load();preload(t);
+  audio.src=t.preview;audio.load();preload(t);if(singFirst(t)&&t._start==null)findChorus(t);
   const L=lvl();G.color=hex(L.color);G.progress=0;G.progressTarget=0;
   $('r-num').textContent=(S.i+1)+' / '+S.totalRounds;
   $('r-level').textContent=L.name+' · '+L.secs+'s';$('r-level').style.background=L.color;
@@ -1125,7 +1137,9 @@ function playSnippet(){
   stopAudio();
   const secs=S.secs;
   $('play').classList.remove('big');$('play-lbl').textContent='A tocar…';
-  audio.currentTime=0;
+  const st=S.current&&singFirst(S.current)?(S.current._start??10):0;
+  try{audio.currentTime=st}catch(e){}
+  if(st&&audio.readyState<1)audio.addEventListener('loadedmetadata',()=>{try{audio.currentTime=st}catch(e){}},{once:true});
   const p=audio.play();
   const begin=()=>{
     G.playing=true;vibrate(15);const t0=performance.now();
@@ -1133,6 +1147,19 @@ function playSnippet(){
     stopTimer=setTimeout(()=>{audio.pause();G.playing=false;$('play-lbl').textContent='Ouvir de novo';S.listenEnd=performance.now();afterListen()},secs*1000);
   };
   if(p&&p.then)p.then(begin).catch(()=>{toast('Não consegui tocar o excerto. Carrega outra vez.');$('play-lbl').textContent='Tocar';$('play').classList.add('big')});else begin();
+}
+// find the loudest 10 s of the 30 s preview: in most songs that is the chorus, with the voice
+const singFirst=t=>!!(t&&(t._orig||t._decade==='Pimba'));
+async function findChorus(t){
+  try{
+    const buf=await (await fetch(t.preview)).arrayBuffer();
+    const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+    const a=await new Promise((ok,ko)=>{const p=ac.decodeAudioData(buf,ok,ko);if(p&&p.then)p.then(ok,ko)});ac.close&&ac.close();
+    const ch=a.getChannelData(0),sr=a.sampleRate,secs=Math.floor(a.duration);if(secs<12)return;
+    const rms=[];for(let s0=0;s0<secs;s0++){let e=0;const i0=s0*sr,i1=Math.min(ch.length,i0+sr);for(let i=i0;i<i1;i+=4)e+=ch[i]*ch[i];rms.push(e)}
+    let best=0,bestE=-1;for(let s0=0;s0+10<=secs;s0++){const e=rms.slice(s0,s0+10).reduce((x,y)=>x+y,0);if(e>bestE){bestE=e;best=s0}}
+    t._start=best;
+  }catch(e){t._start=10}
 }
 function stopAudio(){clearTimeout(stopTimer);cancelAnimationFrame(progRAF);G.playing=false;try{audio.pause()}catch(e){}}
 function afterListen(){
