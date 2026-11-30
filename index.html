@@ -246,7 +246,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · covers e pimba · v11</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · pimba só português · v12</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -796,28 +796,39 @@ const PIMBA_HITS={'Quim Barreiros':['A Garagem da Vizinha','Bacalhau à Portugue
  'Mónica Sintra':['Na Minha Cama Durmo Eu','Afinal Havia Outra'],'Roberto Leal':['Arrebita','Bate o Pé'],
  'Ana Malhoa':['Turbinada'],'Tony Carreira':['Sonhos de Menino','Depois de Ti (Mais Nada)','Já Que Te Vais','Ai Destino'],
  'Emanuel':['Pimba Pimba','Nós Pimba'],'Iran Costa':['O Bicho']};
-async function pimbaPick(name,recent){
-  try{
-    const r=await dz('/search/artist?limit=8&q='+encodeURIComponent(name));
-    const list=(r.data||[]).filter(a=>a&&a.id);
-    const a=list.find(a=>norm(a.name)===norm(name))||list.filter(a=>sameArtist(name,a.name)).sort((x,y)=>(y.nb_fan||0)-(x.nb_fan||0))[0];
-    if(!a)return null;
-    const t=await dz('/artist/'+a.id+'/top?limit=50');
-    const ok=(t.data||[]).filter(x=>x&&x.preview&&x.readable!==false&&x.artist&&(x.artist.id===a.id||sameArtist(name,x.artist.name))&&!BAD_VER.test(x.title||''));
-    if(!ok.length)return null;
-    const hits=(PIMBA_HITS[name]||[]).map(h=>ok.find(x=>similar(h,x.title_short||x.title))).filter(Boolean);
-    const best=[...hits,...ok.slice(0,5)].filter((x,i,arr)=>arr.indexOf(x)===i);
-    const fresh=best.filter(x=>!recent.has(pairKey(a.name,x.title_short||x.title)));
-    const pool=fresh.length?fresh:best;
-    const pick=pool[Math.floor(Math.random()*pool.length)];
-    pick._decade='Pimba';pick._key=pairKey(a.name,pick.title_short||pick.title);return pick;
+// Pimba = only Portuguese singers. Songs come from (1) the curated hits list and (2) Portuguese pimba playlists on Deezer,
+// keeping only tracks whose artist is exactly one of the PIMBA names (so a Brazilian singer with the same name never gets in)
+const pimbaName=n=>{const k=norm(n);return PIMBA.find(p=>norm(p)===k)||null};
+async function pimbaPlaylistTracks(){
+  const out=[];
+  for(const q of ['pimba','musica pimba','pimba portugal','arraial pimba']){
+    try{const r=await dz('/search/playlist?limit=6&q='+encodeURIComponent(q));
+      for(const pl of (r.data||[]).slice(0,3)){
+        try{const t=await dz('/playlist/'+pl.id+'/tracks?limit=300');
+          (t.data||[]).forEach(x=>{if(x&&x.preview&&x.readable!==false&&x.artist&&pimbaName(x.artist.name)&&!BAD_VER.test(x.title||''))out.push(x)});
+        }catch(e){}
+      }
+    }catch(e){}
+    if(out.length>=60)break;
+  }
+  return out;
+}
+async function pimbaHitTrack(a,title){
+  try{const r=await dz('/search?limit=10&q='+encodeURIComponent('artist:"'+a+'" track:"'+title+'"'));
+    return (r.data||[]).find(x=>x&&x.preview&&x.readable!==false&&x.artist&&norm(x.artist.name)===norm(a)&&similar(title,x.title_short||x.title))||null;
   }catch(e){return null}
 }
 async function loadPimba(){
-  const recent=new Set(store.get('recent',[]));const names=shuffle(PIMBA.slice());const out=[],seen=new Set();let i=0;
-  while(out.length<ROUNDS&&i<names.length){
-    const batch=names.slice(i,i+Math.max(4,ROUNDS-out.length+2));i+=batch.length;
-    (await Promise.all(batch.map(n=>pimbaPick(n,recent)))).forEach(t=>{if(t&&out.length<ROUNDS&&!seen.has(t.id)){seen.add(t.id);out.push(t)}});
+  const recent=new Set(store.get('recent',[]));
+  const hitList=shuffle(Object.entries(PIMBA_HITS).flatMap(([a,ts])=>ts.map(t=>[a,t]))).slice(0,16);
+  const [fromPl,fromHits]=await Promise.all([pimbaPlaylistTracks(),Promise.all(hitList.map(([a,t])=>pimbaHitTrack(a,t)))]);
+  const keyOf=x=>pairKey(x.artist.name,x.title_short||x.title);
+  const all=shuffle([...fromHits.filter(Boolean),...fromPl]).sort((x,y)=>(recent.has(keyOf(x))?1:0)-(recent.has(keyOf(y))?1:0));
+  const out=[],seenT=new Set(),seenA=new Set();
+  for(const pass of [0,1])for(const x of all){
+    if(out.length>=ROUNDS)break;const k=keyOf(x),an=norm(x.artist.name);
+    if(seenT.has(k)||(pass===0&&seenA.has(an)))continue;
+    seenT.add(k);seenA.add(an);x._decade='Pimba';x._key=k;out.push(x);
   }
   if(!out.length)throw new Error('rede');
   store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
