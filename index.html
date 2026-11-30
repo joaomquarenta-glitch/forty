@@ -134,6 +134,10 @@ p{margin:0}
 .streak{align-self:center;height:32px;padding:0 14px;border-radius:16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;visibility:hidden}
 .viz{position:relative;width:280px;height:280px;align-self:center;display:flex;align-items:center;justify-content:center;margin:-10px 0}
 .viz canvas{position:absolute;inset:0;width:100%;height:100%}
+.lyric-card{position:absolute;inset:18px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:28px;background:var(--glass2,rgba(255,255,255,.14));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--edge);padding:22px;z-index:1}
+.lyric-card p{margin:0;font-size:22px;font-weight:700;line-height:1.3}
+.viz.lyric .lyric-card{display:flex}.viz.lyric #play{display:none}
+.input:disabled{opacity:.45}
 .clock{position:absolute;top:6px;right:-4px;width:64px;height:64px;display:none;align-items:center;justify-content:center;z-index:2;border-radius:50%;background:var(--glass,rgba(255,255,255,.08));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .clock.on{display:flex}
 .clock svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -241,7 +245,10 @@ p{margin:0}
     <div class="glass stat"><span>Melhor pontuação</span><b id="best-score">0</b></div>
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
-  <p class="muted" id="app-version" style="text-align:center;font-size:12px;margin-top:-8px">Versão 25 nov · app instalável · v6</p>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · atualizar · v9</p>
+    <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
+  </div>
 </section>
 
 <!-- PARTY SETUP -->
@@ -281,9 +288,10 @@ p{margin:0}
     <div class="stat" style="padding:0;align-items:flex-end"><span id="r-who">Pontos</span><b style="font-size:18px" id="r-score">0</b></div>
   </div>
   <div class="streak glass" id="r-streak"></div>
-  <div class="viz">
+  <div class="viz" id="vizbox">
     <canvas id="viz" aria-hidden="true"></canvas>
-    <div class="clock" id="clock" aria-live="off"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="clock-bg"/><circle cx="32" cy="32" r="28" class="clock-fg" id="clock-ring"/></svg><b id="clock-n">15</b></div>
+    <div class="clock" id="clock" aria-live="off"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="clock-bg"/><circle cx="32" cy="32" r="28" class="clock-fg" id="clock-ring"/></svg><b id="clock-n">30</b></div>
+    <div class="lyric-card" id="lyric-card"><span class="label">Completa a letra</span><p id="lyric-line"></p></div>
     <button class="playbtn big" id="play"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="play-lbl">Tocar</span></button>
   </div>
 
@@ -294,19 +302,23 @@ p{margin:0}
 
   <form id="answer" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
     <p id="answering" style="display:none;font-weight:600;text-align:center"></p>
+    <div class="field" id="lyric-field" style="display:none">
+      <label for="a-lyric">Como continua a letra?</label>
+      <input class="input" id="a-lyric" name="f-l-x" placeholder="Escreve a frase seguinte" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
     <div class="field">
       <label for="a-title">Título da música</label>
       <input class="input" id="a-title" name="f-t-x" placeholder="Começa a escrever o título" autocomplete="off" autocorrect="off" spellcheck="false">
       <div class="sugg" id="sugg-title"></div>
     </div>
     <div class="field">
-      <label for="a-artist">Artista ou banda</label>
+      <label for="a-artist" id="a-artist-lbl">Artista ou banda</label>
       <input class="input" id="a-artist" name="f-a-x" placeholder="Escreve o nome" autocomplete="off" autocorrect="off" spellcheck="false">
       <div class="sugg" id="sugg-artist"></div>
     </div>
     <div class="row" style="margin-top:4px">
       <button type="button" class="btn ghost" id="more" style="flex-direction:column;gap:0;line-height:1.2">+1 segundo<small class="muted" style="font-size:11px">vale metade</small></button>
-      <button type="submit" class="btn primary" style="flex:1.4">Responder</button>
+      <button type="submit" class="btn primary" id="a-submit" style="flex:1.4">Responder</button>
     </div>
     <button type="button" class="btn ghost" id="giveup" style="height:46px;font-size:14px;background:transparent;border-color:transparent">Não sei, mostra a resposta</button>
   </form>
@@ -326,6 +338,7 @@ p{margin:0}
     <div style="display:flex;flex-direction:column;gap:6px">
       <h2 class="song-title" id="rv-title"></h2>
       <span class="muted" style="font-size:17px" id="rv-artist"></span>
+      <p id="rv-lyric" style="display:none;margin:8px 0 0;font-size:15px;line-height:1.4"></p>
     </div>
     <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="points" id="rv-points"></span><span class="muted" style="font-size:13px" id="rv-calc"></span></div>
     <div class="parts" id="rv-parts"></div>
@@ -449,6 +462,9 @@ function selLabel(pl,gid,artistQ){const p=PLAYLISTS.find(x=>x.id===pl);const g=G
 const PLAYLISTS=[
   {id:'mix',name:'Todas as décadas'},
   ...DECADES,
+  {id:'pimba',name:'Pimba'},
+  {id:'letra',name:'Completa a letra'},
+  {id:'covers',name:'Covers: adivinha o original'},
   {id:'top',name:'Top do momento',path:'/chart/0/tracks?limit=100'},
   {id:'artist',name:'Um artista à escolha',path:null}
 ];
@@ -769,8 +785,86 @@ async function loadCurated(decIds,gid){
   store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
   return shuffle(out);
 }
+// ---------- Pimba: the most played songs on Deezer of each classic pimba artist ----------
+const PIMBA=['Emanuel','Rosinha','Augusto Canário','Quim Barreiros','Marco Paulo','Toy','José Malhoa','Ágata','Romana','Ruth Marlene','Mónica Sintra','Saúl','Marante','Nel Monteiro','Jorge Ferreira','Roberto Leal','Graciano Saga','Cândida Branca Flor','Ana Malhoa','Iran Costa','Quim Roscas & Zeca Estacionâncio','Broa de Mel','Tony Carreira','Fernando Correia Marques','Clemente','Zé Amaro'].filter((v,i,a)=>a.indexOf(v)===i);
+async function pimbaPick(name,recent){
+  try{
+    const r=await dz('/search/artist?limit=8&q='+encodeURIComponent(name));
+    const list=(r.data||[]).filter(a=>a&&a.id);
+    const a=list.find(a=>norm(a.name)===norm(name))||list.filter(a=>sameArtist(name,a.name)).sort((x,y)=>(y.nb_fan||0)-(x.nb_fan||0))[0];
+    if(!a)return null;
+    const t=await dz('/artist/'+a.id+'/top?limit=30');
+    const ok=(t.data||[]).filter(x=>x&&x.preview&&x.readable!==false&&x.artist&&(x.artist.id===a.id||sameArtist(name,x.artist.name))&&!BAD_VER.test(x.title||''));
+    if(!ok.length)return null;
+    const fresh=ok.filter(x=>!recent.has(pairKey(a.name,x.title_short||x.title)));
+    const pool=(fresh.length?fresh:ok).slice(0,20);
+    const pick=pool[Math.floor(Math.random()*pool.length)];
+    pick._decade='Pimba';pick._key=pairKey(a.name,pick.title_short||pick.title);return pick;
+  }catch(e){return null}
+}
+async function loadPimba(){
+  const recent=new Set(store.get('recent',[]));const names=shuffle(PIMBA.slice());const out=[],seen=new Set();let i=0;
+  while(out.length<ROUNDS&&i<names.length){
+    const batch=names.slice(i,i+Math.max(4,ROUNDS-out.length+2));i+=batch.length;
+    (await Promise.all(batch.map(n=>pimbaPick(n,recent)))).forEach(t=>{if(t&&out.length<ROUNDS&&!seen.has(t.id)){seen.add(t.id);out.push(t)}});
+  }
+  if(!out.length)throw new Error('rede');
+  store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
+  return shuffle(out);
+}
+// ---------- Completa a letra: one line of the lyrics is shown, the player writes the next one ----------
+async function getLyrics(t){
+  const q=x=>encodeURIComponent(x);
+  try{
+    let d=null;let r=await fetch(`https://lrclib.net/api/get?track_name=${q(t.title_short||t.title)}&artist_name=${q(t.artist.name)}${t.duration?'&duration='+t.duration:''}`);
+    if(r.ok)d=await r.json();
+    if(!d||!d.plainLyrics){r=await fetch(`https://lrclib.net/api/search?track_name=${q(t.title_short||t.title)}&artist_name=${q(t.artist.name)}`);const arr=r.ok?await r.json():[];d=(arr||[]).find(x=>x.plainLyrics)||null}
+    return d&&d.plainLyrics||null;
+  }catch(e){return null}
+}
+function pickLines(text,title){
+  const L=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!/^[\[(].*[\])]$/.test(x));
+  const ok=[];
+  for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];
+    if(a.length<12||a.length>80||b.length<10||b.length>80||norm(a)===norm(b))continue;
+    if(norm(b).split(' ').length<3)continue;
+    if(title&&norm(a).includes(norm(title)))continue; // don't give the title away
+    ok.push([a,b]);}
+  return ok.length?ok[Math.floor(Math.random()*Math.min(ok.length,24))]:null;
+}
+async function loadLyricsGame(){
+  const recent=new Set(store.get('recent',[]));
+  const pool=shuffle(hitList(DECADES.map(d=>d.id),'all')).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
+  const out=[],seenA=new Set();let i=0;
+  while(out.length<ROUNDS&&i<pool.length&&i<80){
+    const batch=pool.slice(i,i+8);i+=batch.length;
+    const got=await Promise.all(batch.map(async h=>{const t=await resolveHit(h);if(!t)return null;const ly=await getLyrics(t);const pr=ly&&pickLines(ly,t.title_short||t.title);if(!pr)return null;t._line=pr[0];t._next=pr[1];return t}));
+    got.forEach(t=>{const an=t&&norm(t.artist.name);if(t&&out.length<ROUNDS&&!seenA.has(an)){seenA.add(an);out.push(t)}});
+  }
+  if(!out.length)throw new Error('rede');
+  store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
+  return shuffle(out);
+}
+// ---------- Covers: a famous cover plays, the player names the original artist ----------
+const COVERS=`Johnny Cash|Hurt|Nine Inch Nails;Jimi Hendrix|All Along the Watchtower|Bob Dylan;Whitney Houston|I Will Always Love You|Dolly Parton;Sinéad O'Connor|Nothing Compares 2 U|Prince;Soft Cell|Tainted Love|Gloria Jones;Jeff Buckley|Hallelujah|Leonard Cohen;Gary Jules|Mad World|Tears for Fears;Nirvana|The Man Who Sold the World|David Bowie;Guns N' Roses|Knockin' on Heaven's Door|Bob Dylan;Joe Cocker|With a Little Help from My Friends|The Beatles;Aretha Franklin|Respect|Otis Redding;UB40|Red Red Wine|Neil Diamond;Fugees|Killing Me Softly with His Song|Roberta Flack;Metallica|Whiskey in the Jar|Thin Lizzy;Marilyn Manson|Sweet Dreams (Are Made of This)|Eurythmics;Disturbed|The Sound of Silence|Simon & Garfunkel;Alien Ant Farm|Smooth Criminal|Michael Jackson;Pet Shop Boys|Always on My Mind|Elvis Presley;Johnny Cash|Personal Jesus|Depeche Mode;Placebo|Running Up That Hill|Kate Bush;Mark Ronson|Valerie|The Zutons;Tiffany|I Think We're Alone Now|Tommy James & The Shondells;Lana Del Rey|Doin' Time|Sublime;The Beatles|Twist and Shout|The Isley Brothers;Leona Lewis|Run|Snow Patrol;Florence + The Machine|You've Got the Love|Candi Staton;Westlife|Mandy|Barry Manilow;Van Halen|You Really Got Me|The Kinks;Cake|I Will Survive|Gloria Gaynor;The Bangles|Hazy Shade of Winter|Simon & Garfunkel;Limp Bizkit|Behind Blue Eyes|The Who;Ike & Tina Turner|Proud Mary|Creedence Clearwater Revival;The White Stripes|Jolene|Dolly Parton;Social Distortion|Ring of Fire|Johnny Cash;Eva Cassidy|Over the Rainbow|Judy Garland;Weezer|Africa|Toto;Shinedown|Simple Man|Lynyrd Skynyrd;Michael Bublé|Feeling Good|Nina Simone;Bananarama|Venus|Shocking Blue;Kim Wilde|You Keep Me Hangin' On|The Supremes;Celine Dion|All by Myself|Eric Carmen;Mariah Carey|Without You|Harry Nilsson;Santana|Black Magic Woman|Fleetwood Mac;Joan Jett & The Blackhearts|Crimson and Clover|Tommy James & The Shondells;Elvis Presley|Blue Suede Shoes|Carl Perkins;Rage Against the Machine|How I Could Just Kill a Man|Cypress Hill;Muse|Can't Take My Eyes Off You|Frankie Valli;Boyzone|Words|Bee Gees;Seal|Kiss from a Rose|Seal`.split(';').map(x=>{const [a,t,o]=x.split('|');return {a,t,o}}).filter(c=>c.a!==c.o);
+async function loadCovers(){
+  const recent=new Set(store.get('recent',[]));
+  const pool=shuffle(COVERS.map(c=>({a:c.a,t:c.t,o:c.o,d:'',key:pairKey(c.a,c.t)}))).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
+  const out=[],seenO=new Set();let i=0;
+  while(out.length<ROUNDS&&i<pool.length){
+    const batch=pool.slice(i,i+Math.max(4,ROUNDS-out.length+2));i+=batch.length;
+    const got=await Promise.all(batch.map(async h=>{const t=await resolveHit(h);if(!t)return null;t._orig=h.o;t._decade='Cover';t._key=h.key;return t}));
+    got.forEach(t=>{const on=t&&norm(t._orig);if(t&&out.length<ROUNDS&&!seenO.has(on)){seenO.add(on);out.push(t)}});
+  }
+  if(!out.length)throw new Error('rede');
+  store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
+  return shuffle(out);
+}
 async function loadTracks(){
   const g=genre();
+  if(S.playlist==='letra')return loadLyricsGame();
+  if(S.playlist==='covers')return loadCovers();
+  if(S.playlist==='pimba')return loadPimba();
   if(S.playlist==='mix')return loadCurated(DECADES.map(d=>d.id),g.id);
   if(DECADES.some(d=>d.id===S.playlist))return loadCurated([S.playlist],g.id);
   if(S.playlist==='top'&&g.id!=='all')return loadCurated(['10s','20s'],g.id);
@@ -966,7 +1060,7 @@ function renderRoomBoard(){
 }
 
 // ---------- save & resume ----------
-const slim=t=>({id:t.id,title:t.title,title_short:t.title_short,preview:t.preview,_decade:t._decade,artist:{name:t.artist.name,picture_xl:t.artist.picture_xl},album:t.album?{title:t.album.title,cover_xl:t.album.cover_xl}:null});
+const slim=t=>({_line:t._line,_next:t._next,_orig:t._orig,id:t.id,title:t.title,title_short:t.title_short,preview:t.preview,_decade:t._decade,artist:{name:t.artist.name,picture_xl:t.artist.picture_xl},album:t.album?{title:t.album.title,cover_xl:t.album.cover_xl}:null});
 function saveGame(next){
   if(S.mode==='room')return;
   if(next>=S.totalRounds){store.set('save',null);return}
@@ -1002,14 +1096,24 @@ function startRound(){
   $('r-num').textContent=(S.i+1)+' / '+S.totalRounds;
   $('r-level').textContent=L.name+' · '+L.secs+'s';$('r-level').style.background=L.color;
   $('play-lbl').textContent='Tocar';$('play').classList.add('big');
-  $('a-title').value='';$('a-artist').value='';closeSugg();
+  $('a-title').value='';$('a-artist').value='';$('a-lyric').value='';closeSugg();
   $('more').disabled=false;
+  const lyr=!!t._line;$('vizbox').classList.toggle('lyric',lyr);$('lyric-field').style.display=lyr?'':'none';$('more').style.display=lyr?'none':'';
+  if(lyr)$('lyric-line').textContent='“'+t._line+' …”';
+  $('a-artist-lbl').textContent=t._orig?'Artista original':'Artista ou banda';
+  setAnswerEnabled(false);
   updateHeader();
   if(S.mode==='party'){$('answer').style.display='none';$('buzz-zone').style.display='none';renderBuzz()}
   else{$('answer').style.display='flex';$('answering').style.display='none'}
   $('pause').style.display=S.mode==='room'?'none':'';$('room-wait').style.display='none';
   saveGame(S.i);
   show('round');
+  if(lyr)afterListen();
+}
+// the answer fields only open once the excerpt has finished playing
+function setAnswerEnabled(on){
+  ['a-title','a-artist','a-lyric','a-submit'].forEach(id=>{const el=$(id);if(el)el.disabled=!on});
+  $('a-title').placeholder=on?'Nome da música':'Espera que a música acabe…';
 }
 function updateHeader(){
   if(S.mode==='room'&&S.scores[S.me]){const p=S.scores[S.me];const rank=[...S.scores].sort((a,b)=>b.score-a.score).indexOf(p)+1;$('r-who').textContent=rank+'º de '+S.scores.length;$('r-score').textContent=fmt(p.score);setStreak(p.streak);return}
@@ -1034,13 +1138,13 @@ function playSnippet(){
 }
 function stopAudio(){clearTimeout(stopTimer);cancelAnimationFrame(progRAF);G.playing=false;try{audio.pause()}catch(e){}}
 function afterListen(){
-  if(S.played)return;S.played=true;startClock();
+  if(S.played)return;S.played=true;setAnswerEnabled(true);startClock();
   if(S.mode==='party'&&S.answerer<0){$('buzz-zone').style.display='flex'}
-  else $('a-title').focus({preventScroll:true});
+  else $(S.current&&S.current._line?'a-lyric':'a-title').focus({preventScroll:true});
 }
 $('play').onclick=playSnippet;
-// ---------- answer clock: 15 s after the excerpt ends ----------
-const ANSWER_SECS=15;let clockRAF=0,clockEnd=0,clockLast=-1;
+// ---------- answer clock: 30 s after the excerpt ends ----------
+const ANSWER_SECS=30;let clockRAF=0,clockEnd=0,clockLast=-1;
 function stopClock(){cancelAnimationFrame(clockRAF);clockRAF=0;clockEnd=0;const c=$('clock');c.classList.remove('on','low','tick')}
 function startClock(){
   stopClock();if(screen!=='round')return;
@@ -1059,7 +1163,7 @@ function startClock(){
 function timeUp(){
   vibrate([60,40,60]);toast('Acabou o tempo!');
   if(S.mode==='party'&&S.answerer<0){S.lastResult=null;evaluate(true);return}
-  const empty=!$('a-title').value.trim()&&!$('a-artist').value.trim();
+  const empty=!$('a-title').value.trim()&&!$('a-artist').value.trim()&&!$('a-lyric').value.trim();
   evaluate(S.mode==='party'?false:empty);
 }
 $('more').onclick=()=>{if(S.extra)return;S.extra=true;S.secs+=1;$('more').disabled=true;toast('Mais 1 segundo: esta ronda vale metade');playSnippet()};
@@ -1070,7 +1174,7 @@ function renderBuzz(){
 $('buzz').addEventListener('click',e=>{const b=e.target.closest('[data-bz]');if(!b||b.disabled)return;S.answerer=+b.dataset.bz;stopAudio();startClock();vibrate([20,30,20]);
   $('buzz-zone').style.display='none';$('answer').style.display='flex';
   const p=S.scores[S.answerer];G.color=hex(p.color);$('answering').style.display='block';$('answering').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span> responde`;
-  $('a-title').value='';$('a-artist').value='';$('a-title').focus()});
+  $('a-title').value='';$('a-artist').value='';$('a-lyric').value='';$('a-title').focus()});
 
 // word completion: only the word being typed is completed, never a full name
 let suggT,suggReq=0;
@@ -1078,6 +1182,7 @@ function closeSugg(){$('sugg-title').classList.remove('on');$('sugg-artist').cla
 const splitWords=v=>(v||'').replace(/\(.*?\)|\[.*?\]/g,' ').split(/[\s,.!?;:"/]+/).map(w=>w.replace(/^[-'’]+|[-'’]+$/g,'')).filter(w=>w.length>=2);
 const VOCAB={title:new Map(),artist:new Map()};
 function addWords(kind,text){splitWords(text).forEach(w=>{const k=norm(w);if(k&&!VOCAB[kind].has(k))VOCAB[kind].set(k,w)})}
+PIMBA.forEach(n=>addWords('artist',n));COVERS.forEach(c=>{addWords('artist',c.o);addWords('title',c.t)});
 (function(){for(const d in HITS)for(const g in HITS[d])HITS[d][g].split(';').forEach(x=>{const [a,t]=x.split('|');addWords('artist',a);addWords('title',t)})})();
 function wordMatches(kind,part){
   const p=norm(part);if(p.length<2)return [];
@@ -1112,19 +1217,32 @@ wireSugg('a-title','sugg-title','title');wireSugg('a-artist','sugg-artist','arti
 $('answer').addEventListener('submit',e=>{e.preventDefault();if(!S.played){toast('Ouve primeiro o excerto');return}evaluate(false)});
 $('giveup').onclick=()=>{if(!S.played){toast('Ouve primeiro o excerto');return}evaluate(true)};
 
+// lyrics: right if most of the words of the next line are there, in any order
+function lyricMatch(ans,target){
+  const w=s=>norm(s).split(/\s+/).filter(x=>x.length>1);
+  const a=new Set(w(ans)),tw=w(target);if(!a.size||!tw.length)return false;
+  const hit=tw.filter(x=>a.has(x)).length;
+  return hit/tw.length>=0.6||similar(ans,target);
+}
+// covers: the answer is the original artist (any of them if there are several)
+function origMatch(ans,orig){
+  if(!ans.trim())return false;
+  return [orig,...orig.split(/\s*(?:&|\/|,|\band\b|\be\b)\s*/i)].some(o=>o&&similar(ans,o));
+}
 function evaluate(gaveUp){
   closeSugg();stopClock();
   const t=S.current,L=lvl();
   const tv=$('a-title').value;
   const tOk=!gaveUp&&(similar(tv,t.title_short||t.title)||similar(tv,t.title));
-  const aOk=!gaveUp&&artistMatch($('a-artist').value,t);
+  const aOk=!gaveUp&&(t._orig?origMatch($('a-artist').value,t._orig):artistMatch($('a-artist').value,t));
+  const lOk=!gaveUp&&!!t._next&&lyricMatch($('a-lyric').value,t._next);
   const who=S.mode==='solo'?0:S.mode==='room'?S.me:S.answerer;
-  if(S.mode==='party'&&!gaveUp&&!tOk&&!aOk&&who>=0){
+  if(S.mode==='party'&&!gaveUp&&!tOk&&!aOk&&!lOk&&who>=0){
     S.locked.push(who);const left=S.scores.length-S.locked.length;
     if(left>0){vibrate(120);toast(S.scores[who].name+' falhou! Os outros podem tentar');S.answerer=-1;startClock();G.color=hex(L.color);renderBuzz();$('answer').style.display='none';$('buzz-zone').style.display='flex';return}
   }
-  const base=tOk&&aOk?L.both:tOk?L.title:aOk?L.artist:0;
-  const parts={title:tOk?L.title:0,artist:aOk?L.artist:0,bonus:tOk&&aOk?L.both-L.title-L.artist:0};
+  const base=(tOk&&aOk?L.both:tOk?L.title:aOk?L.artist:0)+(lOk?L.title:0);
+  const parts={title:tOk?L.title:0,artist:aOk?L.artist:0,bonus:tOk&&aOk?L.both-L.title-L.artist:0,lyric:lOk?L.title:0};
   const calc=[];let pts=base;
   if(pts&&S.extra){pts/=2;calc.push('metade por +1 s')}
   const fast=pts&&S.listenEnd&&performance.now()-S.listenEnd<5000?100:0;
@@ -1134,7 +1252,7 @@ function evaluate(gaveUp){
     if(fast){pts+=fast;calc.push('+100 rapidez')}
     p.score+=pts;
   }
-  S.lastResult={tOk,aOk,pts,base,parts,calc,who,gaveUp};
+  S.lastResult={tOk,aOk,lOk,pts,base,parts,calc,who,gaveUp};
   if(S.mode==='party'&&gaveUp)S.scores.forEach(s=>s.streak=0);
   if(S.mode==='room'){S.lastResult.round=S.i;sendRoomAnswer();return}
   reveal();
@@ -1167,15 +1285,19 @@ function reveal(){
   moodFor('round');if(src)tintFrom(src);
   const v=$('rv-verdict');
   const who=r.who>=0&&S.mode==='party'?S.scores[r.who].name+' acertou':'Acertaste';
-  if(r.tOk&&r.aOk){v.style.background='linear-gradient(120deg,#C4FF4D,#58E9FF)';v.style.color='#0E0A24';v.textContent=who+' nos dois!'}
+  const okN=(r.tOk?1:0)+(r.aOk?1:0)+(r.lOk?1:0),allN=t._next?3:2;
+  if(okN===allN){v.style.background='linear-gradient(120deg,#C4FF4D,#58E9FF)';v.style.color='#0E0A24';v.textContent=who+(allN===3?' em tudo!':' nos dois!')}
+  else if(okN){v.style.background='#A98BFF';v.style.color='#0E0A24';v.textContent='Meio certo: '+[r.lOk&&'letra',r.tOk&&'título',r.aOk&&(t._orig?'original':'artista')].filter(Boolean).join(' e ')}
+  else if(false){v.style.background='linear-gradient(120deg,#C4FF4D,#58E9FF)';v.style.color='#0E0A24';v.textContent=who+' nos dois!'}
   else if(r.tOk||r.aOk){v.style.background='#A98BFF';v.style.color='#0E0A24';v.textContent='Meio certo: '+(r.tOk?'título':'artista')}
   else{v.style.background='rgba(255,255,255,.9)';v.style.color='#0E0A24';v.textContent=r.gaveUp?'A resposta era…':'Não foi desta'}
   $('rv-title').textContent=t.title_short||t.title;
-  $('rv-artist').textContent=t.artist.name+(t._decade?' · '+t._decade:(t.album&&t.album.title?' · '+t.album.title:''));
+  $('rv-artist').textContent=t._orig?'Original: '+t._orig+' · versão de '+t.artist.name:t.artist.name+(t._decade?' · '+t._decade:(t.album&&t.album.title?' · '+t.album.title:''));
+  const rl=$('rv-lyric');if(t._next){rl.style.display='';rl.textContent='“'+t._line+' / '+t._next+'”'}else rl.style.display='none';
   $('rv-points').style.color='';
   countUp($('rv-points'),r.pts);
   $('rv-calc').textContent=r.pts&&r.calc.length?fmt(r.base)+' base · '+r.calc.join(' · '):'';
-  $('rv-parts').innerHTML=[['Título',r.parts.title],['Artista',r.parts.artist],['Bónus',r.parts.bonus]].map(([k,v])=>`<div class="glass"><span>${k}</span><b>${v?'+'+fmt(v):'—'}</b></div>`).join('');
+  $('rv-parts').innerHTML=[...(t._next?[['Letra',r.parts.lyric]]:[]),['Título',r.parts.title],[t._orig?'Original':'Artista',r.parts.artist],['Bónus',r.parts.bonus]].map(([k,v])=>`<div class="glass"><span>${k}</span><b>${v?'+'+fmt(v):'—'}</b></div>`).join('');
   const cv=(t.album&&(t.album.cover_big||t.album.cover_medium))||'';$('rv-cover').style.visibility=cv?'visible':'hidden';$('rv-cover').src=cv;
   $('rv-next').textContent=S.i+1>=S.totalRounds?'Ver resultados':'Próxima';$('rv-next').disabled=false;
   $('rv-room').style.display=S.mode==='room'?'flex':'none';$('rv-parts').style.display=S.mode==='room'?'none':'';
@@ -1250,6 +1372,23 @@ $('res-home').onclick=()=>{if(S.mode==='room')leaveRoom();renderHome();show('hom
 
 renderHome();moodFor('home');
 try{const q=new URLSearchParams(location.search).get('sala');if(q&&/^[A-Za-z]{4}$/.test(q))openRoomMenu(q.toUpperCase())}catch(e){}
+// ---------- update: compare with the version online and reload if there is a newer one ----------
+async function checkUpdate(manual){
+  const btn=$('upd');
+  try{
+    if(manual){btn.disabled=true;btn.textContent='A procurar…'}
+    const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
+    const html=await r.text();const m=html.match(/id="app-version"[^>]*>([^<]*)</);
+    const online=m&&m[1].trim(),mine=$('app-version').textContent.trim();
+    if(online&&online!==mine){
+      btn.disabled=false;btn.textContent='Instalar nova versão';btn.classList.add('on');
+      btn.onclick=()=>{btn.textContent='A atualizar…';location.replace(location.pathname+'?v='+Date.now())};
+      if(!manual)toast('Há uma versão nova. Carrega em "Instalar nova versão".');else btn.onclick();
+    }else if(manual){btn.disabled=false;btn.textContent='Atualizar';toast('Já tens a versão mais recente')}
+  }catch(e){if(manual){btn.disabled=false;btn.textContent='Atualizar';toast('Sem ligação. Tenta outra vez.')}}
+}
+$('upd').onclick=()=>checkUpdate(true);
+if(location.protocol.startsWith('http')){setTimeout(()=>checkUpdate(false),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)})}
 })();
 </script>
 </body>
