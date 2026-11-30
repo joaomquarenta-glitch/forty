@@ -246,7 +246,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · Xutos e Prince · v15</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 30 nov · revisão · v16</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -687,8 +687,8 @@ const clean=list=>{list=(list||[]).filter(t=>t&&t.preview&&t.readable!==false&&t
 // Curated hits: "Artist|Title" per decade and genre. Every artist had top-10 hits in the US, UK or Portuguese charts.
 const HITS={
 '60s':{
-pop:`The Beatles|She Loves You;The Beatles|Hey Jude;The Supremes|Baby Love;The Ronettes|Be My Baby;Elvis Presley|Suspicious Minds;Roy Orbison|Oh, Pretty Woman;The Beach Boys|Good Vibrations;The Monkees|I'm a Believer;Nancy Sinatra|These Boots Are Made for Walkin';Marvin Gaye|I Heard It Through the Grapevine;Aretha Franklin|Respect;Ben E. King|Stand by Me;The Archies|Sugar, Sugar;Otis Redding|(Sittin' On) The Dock of the Bay;The Beatles|Yesterday;Elvis Presley|Can't Help Falling in Love;Stevie Wonder|My Cherie Amour;Louis Armstrong|What a Wonderful World`,
-poprock:`The Beatles|Help!;The Beatles|A Hard Day's Night;The Beach Boys|Wouldn't It Be Nice;The Mamas & The Papas|California Dreamin';The Byrds|Mr. Tambourine Man;The Turtles|Happy Together;Simon & Garfunkel|Mrs. Robinson;The Hollies|Bus Stop;The Zombies|She's Not There;Creedence Clearwater Revival|Proud Mary;The Lovin' Spoonful|Summer in the City;The Beatles|Twist and Shout;The Beach Boys|Surfin' U.S.A.;The Monkees|Daydream Believer`,
+pop:`The Beatles|She Loves You;The Beatles|Hey Jude;The Supremes|Baby Love;Elvis Presley|Suspicious Minds;Roy Orbison|Oh, Pretty Woman;The Beach Boys|Good Vibrations;The Monkees|I'm a Believer;Nancy Sinatra|These Boots Are Made for Walkin';Marvin Gaye|I Heard It Through the Grapevine;Aretha Franklin|Respect;Ben E. King|Stand by Me;The Archies|Sugar, Sugar;Otis Redding|(Sittin' On) The Dock of the Bay;The Beatles|Yesterday;Elvis Presley|Can't Help Falling in Love;Stevie Wonder|My Cherie Amour;Louis Armstrong|What a Wonderful World`,
+poprock:`The Beatles|Help!;The Beatles|A Hard Day's Night;The Beach Boys|Wouldn't It Be Nice;The Mamas & The Papas|California Dreamin';The Byrds|Mr. Tambourine Man;Simon & Garfunkel|Mrs. Robinson;Creedence Clearwater Revival|Proud Mary;The Lovin' Spoonful|Summer in the City;The Beatles|Twist and Shout;The Beach Boys|Surfin' U.S.A.;The Monkees|Daydream Believer`,
 rock:`The Rolling Stones|(I Can't Get No) Satisfaction;The Rolling Stones|Paint It Black;The Animals|The House of the Rising Sun;The Kinks|You Really Got Me;The Doors|Light My Fire;The Who|My Generation;Steppenwolf|Born to Be Wild;Creedence Clearwater Revival|Bad Moon Rising;Creedence Clearwater Revival|Proud Mary;Jimi Hendrix|All Along the Watchtower;The Troggs|Wild Thing;Cream|Sunshine of Your Love;The Rolling Stones|Jumpin' Jack Flash;The Beatles|Come Together;The Beatles|Revolution`,
 hard:`Steppenwolf|Born to Be Wild;Cream|Sunshine of Your Love;The Kinks|You Really Got Me;Jimi Hendrix|Purple Haze;Jimi Hendrix|Foxy Lady;Led Zeppelin|Whole Lotta Love;The Who|My Generation;The Kinks|All Day and All of the Night;The Beatles|Helter Skelter`,
 alt:`The Doors|People Are Strange;Jefferson Airplane|White Rabbit;The Zombies|Time of the Season;Procol Harum|A Whiter Shade of Pale;The Moody Blues|Nights in White Satin;The Doors|Hello, I Love You;The Beatles|Strawberry Fields Forever;David Bowie|Space Oddity`},
@@ -707,7 +707,7 @@ alt:`The Cure|Just Like Heaven;The Cure|Boys Don't Cry;Depeche Mode|Personal Jes
 '90s':{
 pop:`Britney Spears|...Baby One More Time;Backstreet Boys|I Want It That Way;Spice Girls|Wannabe;Mariah Carey|Fantasy;Whitney Houston|I Will Always Love You;Celine Dion|My Heart Will Go On;Ricky Martin|Livin' la Vida Loca;Aqua|Barbie Girl;TLC|Waterfalls;Madonna|Vogue;Ace of Base|All That She Wants;Haddaway|What Is Love;Cher|Believe;Eiffel 65|Blue (Da Ba Dee);Madredeus|O Pastor;Delfins|Ao Passar Um Navio`,
 poprock:`No Doubt|Don't Speak;Alanis Morissette|Ironic;The Cranberries|Linger;Goo Goo Dolls|Iris;Bryan Adams|(Everything I Do) I Do It for You;Santana|Smooth;Sheryl Crow|All I Wanna Do;Hootie & The Blowfish|Hold My Hand;Natalie Imbruglia|Torn;Roxette|It Must Have Been Love;Oasis|Wonderwall;Smash Mouth|All Star;Sixpence None the Richer|Kiss Me;Third Eye Blind|Semi-Charmed Life;The Verve|Bitter Sweet Symphony;Alanis Morissette|You Oughta Know;Delfins|Ao Passar Um Navio;Silence 4|Borrow`,
-rock:`Nirvana|Smells Like Teen Spirit;Red Hot Chili Peppers|Under the Bridge;Guns N' Roses|November Rain;Oasis|Don't Look Back in Anger;Oasis|Wonderwall;Foo Fighters|Everlong;R.E.M.|Losing My Religion;Lenny Kravitz|Are You Gonna Go My Way;U2|One;The Cranberries|Zombie;Green Day|Basket Case;Blur|Song 2;The Offspring|Pretty Fly (For a White Guy);Radiohead|Creep;Metallica|Nothing Else Matters;Aerosmith|Crazy;Bon Jovi|Always;Pearl Jam|Alive;Xutos & Pontapés|Ai Se Ele Cai`,
+rock:`Nirvana|Smells Like Teen Spirit;Red Hot Chili Peppers|Under the Bridge;Guns N' Roses|November Rain;Oasis|Don't Look Back in Anger;Oasis|Wonderwall;Foo Fighters|Everlong;R.E.M.|Losing My Religion;Lenny Kravitz|Are You Gonna Go My Way;U2|One;The Cranberries|Zombie;Green Day|Basket Case;Blur|Song 2;The Offspring|Pretty Fly (For a White Guy);Radiohead|Creep;Metallica|Nothing Else Matters;Aerosmith|Crazy;Bon Jovi|Always;Pearl Jam|Alive`,
 hard:`Metallica|Enter Sandman;Metallica|Nothing Else Matters;Guns N' Roses|You Could Be Mine;Aerosmith|Crazy;Aerosmith|Livin' on the Edge;AC/DC|Thunderstruck;Rage Against the Machine|Killing in the Name;Soundgarden|Black Hole Sun;Alice in Chains|Man in the Box;Scorpions|Wind of Change;Guns N' Roses|Knockin' on Heaven's Door;The Offspring|Self Esteem;Bon Jovi|Keep the Faith;Red Hot Chili Peppers|Give It Away`,
 alt:`Nirvana|Come as You Are;Radiohead|Creep;R.E.M.|Losing My Religion;The Cranberries|Zombie;Blur|Song 2;Pulp|Common People;Oasis|Champagne Supernova;Green Day|Good Riddance (Time of Your Life);Beck|Loser;Weezer|Buddy Holly;The Smashing Pumpkins|1979;The Verve|Bitter Sweet Symphony;Pearl Jam|Jeremy;Red Hot Chili Peppers|Scar Tissue;Silence 4|Borrow;Ornatos Violeta|Ouvi Dizer`},
 '00s':{
@@ -723,7 +723,7 @@ rock:`Arctic Monkeys|Do I Wanna Know?;Arctic Monkeys|R U Mine?;The Black Keys|Lo
 hard:`AC/DC|Rock or Bust;Royal Blood|Out of the Black;Royal Blood|Figure It Out;Greta Van Fleet|Highway Tune;Metallica|Moth Into Flame;Foo Fighters|Run;Muse|Psycho;Queens of the Stone Age|My God Is the Sun;Linkin Park|Burn It Down`,
 alt:`Tame Impala|The Less I Know the Better;Foster The People|Pumped Up Kicks;Arctic Monkeys|Do I Wanna Know?;The Neighbourhood|Sweater Weather;alt-J|Breezeblocks;The 1975|Somebody Else;Twenty One Pilots|Stressed Out;Gotye|Somebody That I Used to Know;Mumford & Sons|Little Lion Man;Portugal. The Man|Feel It Still;Florence + The Machine|Dog Days Are Over;Hozier|Take Me to Church`},
 '20s':{
-pop:`The Weeknd|Blinding Lights;Dua Lipa|Levitating;Harry Styles|As It Was;Miley Cyrus|Flowers;Olivia Rodrigo|drivers license;Taylor Swift|Anti-Hero;Sabrina Carpenter|Espresso;Ed Sheeran|Bad Habits;Doja Cat|Say So;Lady Gaga|Die With A Smile;ROSÉ|APT.;Chappell Roan|Good Luck, Babe!;Kate Bush|Running Up That Hill (A Deal With God);Teddy Swims|Lose Control;Billie Eilish|BIRDS OF A FEATHER;Dua Lipa|Don't Start Now`,
+pop:`The Weeknd|Blinding Lights;Dua Lipa|Levitating;Harry Styles|As It Was;Miley Cyrus|Flowers;Olivia Rodrigo|drivers license;Taylor Swift|Anti-Hero;Sabrina Carpenter|Espresso;Ed Sheeran|Bad Habits;Doja Cat|Say So;Lady Gaga|Die With A Smile;Billie Eilish|BIRDS OF A FEATHER;Dua Lipa|Don't Start Now`,
 poprock:`Olivia Rodrigo|good 4 u;Måneskin|Beggin';Imagine Dragons|Enemy;Coldplay|My Universe;Benson Boone|Beautiful Things;Hozier|Too Sweet;Noah Kahan|Stick Season;Olivia Rodrigo|vampire;Miley Cyrus|Midnight Sky;OneRepublic|I Ain't Worried;Harry Styles|Watermelon Sugar;Glass Animals|Heat Waves`,
 rock:`Måneskin|Beggin';Måneskin|I WANNA BE YOUR SLAVE;Måneskin|ZITTI E BUONI;Arctic Monkeys|There'd Better Be A Mirrorball;The Rolling Stones|Angry;Royal Blood|Trouble's Coming;Foo Fighters|Rescued;Linkin Park|The Emptiness Machine;Green Day|The American Dream Is Killing Me;Muse|Won't Stand Down;Paramore|This Is Why`,
 hard:`Metallica|Lux Æterna;AC/DC|Shot in the Dark;Måneskin|I WANNA BE YOUR SLAVE;Linkin Park|The Emptiness Machine;Foo Fighters|Rescued;Royal Blood|Typhoons;Pearl Jam|Dark Matter;Iron Maiden|The Writing on the Wall;Muse|Won't Stand Down`,
@@ -731,6 +731,9 @@ alt:`Glass Animals|Heat Waves;Tame Impala|Lost in Yesterday;Gorillaz|Cracker Isl
 };
 
 const pairKey=(a,t)=>norm(a)+'|'+norm(t);
+// songs the owner removed in the 30 nov review: never brought back as an alternative or from a playlist
+const BANNED=new Set(['The Ronettes|Be My Baby','The Hollies|Bus Stop','Kate Bush|Running Up That Hill','The Turtles|Happy Together','ROSÉ|APT.','The Zombies|She\'s Not There','Chappell Roan|Good Luck, Babe!','Xutos & Pontapés|Ai Se Ele Cai','Teddy Swims|Lose Control','Quim Barreiros|Bacalhau à Portuguesa','Toy|Coração Não Tem Idade','Marco Paulo|Sem Ti','Mónica Sintra|Na Minha Cama Durmo Eu'].map(x=>{const [a,t]=x.split('|');return pairKey(a,t)}));
+const banned=(a,t)=>{const k=pairKey(a,t);for(const b of BANNED)if(k===b||k.startsWith(b+' '))return true;return false};
 function hitList(decIds,gid){
   const out=[],seen=new Set();
   decIds.forEach(d=>{const b=HITS[d];if(!b)return;
@@ -762,7 +765,7 @@ async function altTrack(h,base){
     const recent=new Set(store.get('recent',[]));
     const r=await dz('/artist/'+base.artist.id+'/top?limit=20');
     const c=shuffle((r.data||[]).filter(t=>t&&t.preview&&t.readable!==false&&t.artist&&t.artist.id===base.artist.id&&t.id!==base.id&&t.album&&t.album.id
-      &&!BAD_VER.test(t.title)&&!similar(t.title_short||t.title,h.t)&&!recent.has(pairKey(h.a,t.title_short||t.title)))).slice(0,3);
+      &&!BAD_VER.test(t.title)&&!similar(t.title_short||t.title,h.t)&&!banned(t.artist.name,t.title_short||t.title)&&!recent.has(pairKey(h.a,t.title_short||t.title)))).slice(0,3);
     for(const t of c){
       const al=await dz('/album/'+t.album.id);const y=parseInt((al.release_date||'').slice(0,4),10);
       if(y>=y0&&y<y0+10){t._key=pairKey(h.a,t.title_short||t.title);return t}
@@ -788,12 +791,12 @@ async function loadCurated(decIds,gid){
   return shuffle(out);
 }
 // ---------- Pimba: the most played songs on Deezer of each classic pimba artist ----------
-const PIMBA=['Emanuel','Rosinha','Augusto Canário','Quim Barreiros','Marco Paulo','Toy','José Malhoa','Ágata','Romana','Ruth Marlene','Mónica Sintra','Saúl','Marante','Nel Monteiro','Jorge Ferreira','Roberto Leal','Graciano Saga','Cândida Branca Flor','Ana Malhoa','Iran Costa','Quim Roscas & Zeca Estacionâncio','Broa de Mel','Tony Carreira','Fernando Correia Marques','Clemente','Zé Amaro'].filter((v,i,a)=>a.indexOf(v)===i);
+const PIMBA=['Emanuel','Rosinha','Augusto Canário','Quim Barreiros','Marco Paulo','Toy','José Malhoa','Ágata','Romana','Ruth Marlene','Mónica Sintra','Saúl','Marante','Nel Monteiro','Roberto Leal','Cândida Branca Flor','Ana Malhoa','Iran Costa','Broa de Mel','Tony Carreira','Fernando Correia Marques','Clemente','Zé Amaro'].filter((v,i,a)=>a.indexOf(v)===i);
 // the big hits of each pimba singer; for the others, only their 5 most played songs on Deezer
-const PIMBA_HITS={'Quim Barreiros':['A Garagem da Vizinha','Bacalhau à Portuguesa','Mestre de Culinária','Chupa Teresa','A Cabritinha'],
- 'Marco Paulo':['Eu Tenho Dois Amores','Joana','Ninguém, Ninguém','Sem Ti','Maravilhoso Coração'],
- 'Toy':['Coração Não Tem Idade','Chama o António'],'José Malhoa':['Baile de Verão'],'Ágata':['Comunhão de Bens'],
- 'Mónica Sintra':['Na Minha Cama Durmo Eu','Afinal Havia Outra'],'Roberto Leal':['Arrebita','Bate o Pé'],
+const PIMBA_HITS={'Quim Barreiros':['A Garagem da Vizinha','Mestre de Culinária','Chupa Teresa','A Cabritinha'],
+ 'Marco Paulo':['Eu Tenho Dois Amores','Joana','Ninguém, Ninguém','Maravilhoso Coração'],
+ 'Toy':['Chama o António'],'José Malhoa':['Baile de Verão'],'Ágata':['Comunhão de Bens'],
+ 'Mónica Sintra':['Afinal Havia Outra'],'Roberto Leal':['Arrebita','Bate o Pé'],
  'Ana Malhoa':['Turbinada'],'Tony Carreira':['Sonhos de Menino','Depois de Ti (Mais Nada)','Já Que Te Vais','Ai Destino'],
  'Emanuel':['Pimba Pimba','Nós Pimba'],'Iran Costa':['O Bicho']};
 // Pimba = only Portuguese singers. Songs come from (1) the curated hits list and (2) Portuguese pimba playlists on Deezer,
@@ -805,7 +808,7 @@ async function pimbaPlaylistTracks(){
     try{const r=await dz('/search/playlist?limit=6&q='+encodeURIComponent(q));
       for(const pl of (r.data||[]).slice(0,3)){
         try{const t=await dz('/playlist/'+pl.id+'/tracks?limit=300');
-          (t.data||[]).forEach(x=>{if(x&&x.preview&&x.readable!==false&&x.artist&&pimbaName(x.artist.name)&&!BAD_VER.test(x.title||''))out.push(x)});
+          (t.data||[]).forEach(x=>{if(x&&x.preview&&x.readable!==false&&x.artist&&pimbaName(x.artist.name)&&!banned(x.artist.name,x.title_short||x.title)&&!BAD_VER.test(x.title||''))out.push(x)});
         }catch(e){}
       }
     }catch(e){}
@@ -868,7 +871,7 @@ async function loadLyricsGame(){
   return shuffle(out);
 }
 // ---------- Covers: a famous cover plays, the player names the original artist ----------
-const COVERS=`Johnny Cash|Hurt|Nine Inch Nails;Jimi Hendrix|All Along the Watchtower|Bob Dylan;Whitney Houston|I Will Always Love You|Dolly Parton;Sinéad O'Connor|Nothing Compares 2 U|Prince;Soft Cell|Tainted Love|Gloria Jones;Jeff Buckley|Hallelujah|Leonard Cohen;Gary Jules|Mad World|Tears for Fears;Nirvana|The Man Who Sold the World|David Bowie;Guns N' Roses|Knockin' on Heaven's Door|Bob Dylan;Joe Cocker|With a Little Help from My Friends|The Beatles;Aretha Franklin|Respect|Otis Redding;UB40|Red Red Wine|Neil Diamond;Fugees|Killing Me Softly with His Song|Roberta Flack;Metallica|Whiskey in the Jar|Thin Lizzy;Marilyn Manson|Sweet Dreams (Are Made of This)|Eurythmics;Disturbed|The Sound of Silence|Simon & Garfunkel;Alien Ant Farm|Smooth Criminal|Michael Jackson;Pet Shop Boys|Always on My Mind|Elvis Presley;Johnny Cash|Personal Jesus|Depeche Mode;Placebo|Running Up That Hill|Kate Bush;Mark Ronson|Valerie|The Zutons;Tiffany|I Think We're Alone Now|Tommy James & The Shondells;Lana Del Rey|Doin' Time|Sublime;The Beatles|Twist and Shout|The Isley Brothers;Leona Lewis|Run|Snow Patrol;Florence + The Machine|You've Got the Love|Candi Staton;Westlife|Mandy|Barry Manilow;Van Halen|You Really Got Me|The Kinks;Cake|I Will Survive|Gloria Gaynor;The Bangles|Hazy Shade of Winter|Simon & Garfunkel;Limp Bizkit|Behind Blue Eyes|The Who;Ike & Tina Turner|Proud Mary|Creedence Clearwater Revival;The White Stripes|Jolene|Dolly Parton;Social Distortion|Ring of Fire|Johnny Cash;Eva Cassidy|Over the Rainbow|Judy Garland;Weezer|Africa|Toto;Shinedown|Simple Man|Lynyrd Skynyrd;Michael Bublé|Feeling Good|Nina Simone;Bananarama|Venus|Shocking Blue;Kim Wilde|You Keep Me Hangin' On|The Supremes;Celine Dion|All by Myself|Eric Carmen;Mariah Carey|Without You|Harry Nilsson;Santana|Black Magic Woman|Fleetwood Mac;Joan Jett & The Blackhearts|Crimson and Clover|Tommy James & The Shondells;Elvis Presley|Blue Suede Shoes|Carl Perkins;Rage Against the Machine|How I Could Just Kill a Man|Cypress Hill;Muse|Can't Take My Eyes Off You|Frankie Valli;Boyzone|Words|Bee Gees;Seal|Kiss from a Rose|Seal;Mariah Carey|Against All Odds (Take a Look at Me Now)|Phil Collins`.split(';').map(x=>{const [a,t,o]=x.split('|');return {a,t,o}}).filter(c=>c.a!==c.o);
+const COVERS=`Johnny Cash|Hurt|Nine Inch Nails;Jimi Hendrix|All Along the Watchtower|Bob Dylan;Whitney Houston|I Will Always Love You|Dolly Parton;Sinéad O'Connor|Nothing Compares 2 U|Prince;Soft Cell|Tainted Love|Gloria Jones;Jeff Buckley|Hallelujah|Leonard Cohen;Gary Jules|Mad World|Tears for Fears;Nirvana|The Man Who Sold the World|David Bowie;Guns N' Roses|Knockin' on Heaven's Door|Bob Dylan;Joe Cocker|With a Little Help from My Friends|The Beatles;Aretha Franklin|Respect|Otis Redding;UB40|Red Red Wine|Neil Diamond;Fugees|Killing Me Softly with His Song|Roberta Flack;Marilyn Manson|Sweet Dreams (Are Made of This)|Eurythmics;Disturbed|The Sound of Silence|Simon & Garfunkel;Alien Ant Farm|Smooth Criminal|Michael Jackson;Pet Shop Boys|Always on My Mind|Elvis Presley;Johnny Cash|Personal Jesus|Depeche Mode;Placebo|Running Up That Hill|Kate Bush;Lana Del Rey|Doin' Time|Sublime;The Beatles|Twist and Shout|The Isley Brothers;Leona Lewis|Run|Snow Patrol;Florence + The Machine|You've Got the Love|Candi Staton;Westlife|Mandy|Barry Manilow;Van Halen|You Really Got Me|The Kinks;Cake|I Will Survive|Gloria Gaynor;The Bangles|Hazy Shade of Winter|Simon & Garfunkel;Limp Bizkit|Behind Blue Eyes|The Who;Ike & Tina Turner|Proud Mary|Creedence Clearwater Revival;The White Stripes|Jolene|Dolly Parton;Social Distortion|Ring of Fire|Johnny Cash;Eva Cassidy|Over the Rainbow|Judy Garland;Weezer|Africa|Toto;Shinedown|Simple Man|Lynyrd Skynyrd;Michael Bublé|Feeling Good|Nina Simone;Bananarama|Venus|Shocking Blue;Kim Wilde|You Keep Me Hangin' On|The Supremes;Celine Dion|All by Myself|Eric Carmen;Mariah Carey|Without You|Harry Nilsson;Santana|Black Magic Woman|Fleetwood Mac;Joan Jett & The Blackhearts|Crimson and Clover|Tommy James & The Shondells;Elvis Presley|Blue Suede Shoes|Carl Perkins;Rage Against the Machine|How I Could Just Kill a Man|Cypress Hill;Muse|Can't Take My Eyes Off You|Frankie Valli;Boyzone|Words|Bee Gees;Seal|Kiss from a Rose|Seal;Mariah Carey|Against All Odds (Take a Look at Me Now)|Phil Collins`.split(';').map(x=>{const [a,t,o]=x.split('|');return {a,t,o}}).filter(c=>c.a!==c.o);
 async function loadCovers(){
   const recent=new Set(store.get('recent',[]));
   const pool=shuffle(COVERS.map(c=>({a:c.a,t:c.t,o:c.o,d:'',key:pairKey(c.a,c.t)}))).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
