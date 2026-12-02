@@ -241,7 +241,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 2 dez · Bee Gees · v23</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 2 dez · só a lista · v24</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -745,8 +745,7 @@ async function resolveHit(h){
       const ok=(r.data||[]).filter(t=>t&&t.preview&&t.readable!==false&&t.artist&&sameArtist(h.a,t.artist.name));
       const exact=ok.find(t=>similar(h.t,t.title_short||t.title))||ok.find(t=>norm(t.title).includes(norm(h.t).slice(0,12)));
       if(exact){const dd=DECADES.find(x=>x.id===h.d);exact._decade=dd?dd.name:'';exact._key=h.key;
-        // variety: half the time, swap in another hit by the same artist from the same decade
-        if(Math.random()<.5){const alt=await altTrack(h,exact);if(alt){alt._decade=exact._decade;return alt}}
+        // only songs from the list are played (the owner curates it), so no swapping for another song by the same artist
         return exact}
     }catch(e){}
   }
