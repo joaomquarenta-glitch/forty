@@ -241,7 +241,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 2 dez · Da Weasel · v33</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 2 dez · David Bowie · v34</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -519,6 +519,7 @@ function similar(ans,target){
 function artistMatch(ans,track){
   const names=[track.artist.name].concat(track.artist.name.split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\be\b|\band\b)\s*/i));
   (track.contributors||[]).forEach(c=>names.push(c.name));
+  if(track._alias)names.push(...track._alias.split(/\s*&\s*/));
   return names.filter(Boolean).some(n=>similar(ans,n));
 }
 
@@ -696,7 +697,7 @@ alt:`The Clash|London Calling;Sex Pistols|God Save the Queen;Sex Pistols|Anarchy
 '80s':{
 pop:`ABBA|The Winner Takes It All;Terence Trent D'Arby|Wishing Well;Terence Trent D'Arby|Sign Your Name;Michael Jackson|Billie Jean;Madonna|Like a Virgin;Madonna|Like a Prayer;Whitney Houston|I Wanna Dance with Somebody (Who Loves Me);Cyndi Lauper|Girls Just Want to Have Fun;Wham!|Wake Me Up Before You Go-Go;a-ha|Take On Me;Prince|When Doves Cry;Prince|Purple Rain;Prince|Kiss;Tears for Fears|Everybody Wants to Rule the World;Rick Astley|Never Gonna Give You Up;Culture Club|Karma Chameleon;Duran Duran|Hungry Like the Wolf;Eurythmics|Sweet Dreams (Are Made of This);George Michael|Faith;Lionel Richie|All Night Long (All Night);Kim Wilde|Kids in America;Michael Jackson|Thriller;Heróis do Mar|Amor`,
 poprock:`Bruce Springsteen|Dancing in the Dark;Billy Idol|Eyes Without a Face;Bon Jovi|Livin' on a Prayer;Bryan Adams|Summer of '69;Bruce Springsteen|Born in the U.S.A.;Huey Lewis & The News|The Power of Love;Dire Straits|Money for Nothing;Phil Collins|In the Air Tonight;Simple Minds|Don't You (Forget About Me);Roxette|The Look;Pat Benatar|Hit Me with Your Best Shot;Journey|Don't Stop Believin';Toto|Africa;INXS|Need You Tonight;U2|With or Without You;The Police|Every Breath You Take;Queen|Another One Bites the Dust;Rui Veloso|Porto Sentido;GNR|Dunas;Roxette|Listen to Your Heart`,
-rock:`Billy Idol|White Wedding;Billy Idol|Rebel Yell;AC/DC|Back in Black;Guns N' Roses|Sweet Child O' Mine;Bon Jovi|Livin' on a Prayer;Bon Jovi|You Give Love a Bad Name;U2|With or Without You;U2|Where the Streets Have No Name;Def Leppard|Pour Some Sugar on Me;Joan Jett & The Blackhearts|I Love Rock 'n' Roll;Survivor|Eye of the Tiger;Dire Straits|Money for Nothing;Van Halen|Jump;Bruce Springsteen|Born in the U.S.A.;Europe|The Final Countdown;Queen|Another One Bites the Dust;Bryan Adams|Summer of '69;Journey|Don't Stop Believin';Xutos & Pontapés|À Minha Maneira;Xutos & Pontapés|Contentores;Xutos & Pontapés|A Minha Casinha;Rui Veloso|Chico Fininho`,
+rock:`Queen & David Bowie|Under Pressure;David Bowie|Let's Dance;David Bowie|Ashes to Ashes;David Bowie|China Girl;Billy Idol|White Wedding;Billy Idol|Rebel Yell;AC/DC|Back in Black;Guns N' Roses|Sweet Child O' Mine;Bon Jovi|Livin' on a Prayer;Bon Jovi|You Give Love a Bad Name;U2|With or Without You;U2|Where the Streets Have No Name;Def Leppard|Pour Some Sugar on Me;Joan Jett & The Blackhearts|I Love Rock 'n' Roll;Survivor|Eye of the Tiger;Dire Straits|Money for Nothing;Van Halen|Jump;Bruce Springsteen|Born in the U.S.A.;Europe|The Final Countdown;Queen|Another One Bites the Dust;Bryan Adams|Summer of '69;Journey|Don't Stop Believin';Xutos & Pontapés|À Minha Maneira;Xutos & Pontapés|Contentores;Xutos & Pontapés|A Minha Casinha;Rui Veloso|Chico Fininho`,
 hard:`Guns N' Roses|Welcome to the Jungle;Guns N' Roses|Paradise City;AC/DC|You Shook Me All Night Long;AC/DC|Back in Black;Whitesnake|Here I Go Again;Van Halen|Panama;Van Halen|Jump;Scorpions|Rock You Like a Hurricane;Aerosmith|Love in an Elevator;Bon Jovi|Bad Medicine;Def Leppard|Pour Some Sugar on Me;Twisted Sister|We're Not Gonna Take It;Ozzy Osbourne|Crazy Train;Iron Maiden|Run to the Hills;Iron Maiden|The Trooper;Europe|The Final Countdown;Mötley Crüe|Kickstart My Heart`,
 alt:`The Cure|Just Like Heaven;The Cure|Boys Don't Cry;Depeche Mode|Personal Jesus;Depeche Mode|Just Can't Get Enough;Depeche Mode|Everything Counts;Depeche Mode|People Are People;Depeche Mode|Master and Servant;Depeche Mode|Never Let Me Down Again;R.E.M.|The One I Love;The Smiths|This Charming Man;New Order|Blue Monday;The Clash|Should I Stay or Should I Go;Tears for Fears|Shout;Simple Minds|Don't You (Forget About Me);INXS|Need You Tonight;Talking Heads|Burning Down the House;U2|Pride (In the Name of Love);GNR|Dunas;Heróis do Mar|Amor`},
 '90s':{
@@ -744,7 +745,7 @@ async function resolveHit(h){
     try{const r=await dz(path);
       const ok=(r.data||[]).filter(t=>t&&t.preview&&t.readable!==false&&t.artist&&sameArtist(h.a,t.artist.name));
       const exact=ok.find(t=>similar(h.t,t.title_short||t.title))||ok.find(t=>norm(t.title).includes(norm(h.t).slice(0,12)));
-      if(exact){const dd=DECADES.find(x=>x.id===h.d);exact._decade=dd?dd.name:'';exact._key=h.key;
+      if(exact){const dd=DECADES.find(x=>x.id===h.d);exact._decade=dd?dd.name:'';exact._key=h.key;exact._alias=h.a;
         // only songs from the list are played (the owner curates it), so no swapping for another song by the same artist
         return exact}
     }catch(e){}
@@ -1078,7 +1079,7 @@ function renderRoomBoard(){
 }
 
 // ---------- save & resume ----------
-const slim=t=>({_line:t._line,_next:t._next,_orig:t._orig,id:t.id,title:t.title,title_short:t.title_short,preview:t.preview,_decade:t._decade,artist:{name:t.artist.name,picture_xl:t.artist.picture_xl},album:t.album?{title:t.album.title,cover_xl:t.album.cover_xl}:null});
+const slim=t=>({_alias:t._alias,_line:t._line,_next:t._next,_orig:t._orig,id:t.id,title:t.title,title_short:t.title_short,preview:t.preview,_decade:t._decade,artist:{name:t.artist.name,picture_xl:t.artist.picture_xl},album:t.album?{title:t.album.title,cover_xl:t.album.cover_xl}:null});
 function saveGame(next){
   if(S.mode==='room')return;
   if(next>=S.totalRounds){store.set('save',null);return}
