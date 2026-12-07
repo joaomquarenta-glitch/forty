@@ -140,6 +140,10 @@ body.tvmode .rxb{zoom:1.9}
 .season-h b{display:block;font-size:16px}.season-h small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.4}
 .season-row{display:flex;align-items:center;gap:12px}.season-row .rk{min-width:34px;font-family:Sora,sans-serif;font-weight:700;font-size:18px;text-align:center}.season-row .nm{font-weight:600}.season-row small{display:block;color:var(--muted);font-size:12px;font-weight:500}
 .trophies{display:flex;gap:8px;flex-wrap:wrap}.trophy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);font-size:26px;min-width:84px}.trophy b{font-size:12px}.trophy small{font-size:11px;color:var(--muted)}
+.lang-btn{font-size:20px;line-height:1}.lang-menu{position:fixed;z-index:80;display:none;flex-direction:column;gap:4px;padding:8px;border-radius:18px;min-width:170px;box-shadow:0 20px 50px -10px rgba(0,0,0,.5)}
+.lang-menu.on{display:flex}.lang-menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:none;color:var(--text);font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
+.lang-menu button span{font-size:22px}.lang-menu button.on{background:var(--glass);outline:1px solid var(--edge)}
+#mic,#mic-said{display:none!important}
 .songs-h{display:flex;align-items:center;gap:12px;justify-content:space-between;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:0}
 .songs-h b{display:block;font-size:16px;font-weight:600}.songs-h small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.songs-h svg{transition:transform .25s;flex:none}
 .songs.open .songs-h svg{transform:rotate(180deg)}.songs-l{display:none;flex-direction:column;gap:8px;margin-top:4px}.songs.open .songs-l{display:flex}
@@ -476,13 +480,13 @@ p{margin:0}
   </div>
   <button class="btn arcade-btn" id="go-hof"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg><span>Recordes</span></button>
   <div style="display:flex;gap:10px"><button class="btn outline" id="go-prof" style="flex:1;min-width:0;padding:0 12px"><span aria-hidden="true" style="font-size:20px">📊</span>Perfil <span class="muted" id="prof-lv" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><button class="btn outline" id="go-medals" style="flex:1.25;min-width:0;padding:0 12px"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
-  <div style="display:flex;gap:10px"><button class="btn outline" id="go-tor" style="flex:1.2"><span aria-hidden="true" style="font-size:20px">🏆</span>Torneios <span class="muted" id="tor-lbl" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><button class="btn outline" id="go-favs" style="flex:1"><span aria-hidden="true" style="font-size:20px">❤️</span>Favoritas <span class="muted" id="fav-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
+  <div style="display:flex;gap:10px"><button class="btn outline" id="go-tor" style="flex:1.2;min-width:0;padding:0 12px"><span aria-hidden="true" style="font-size:20px">🏆</span>Torneios <span class="muted" id="tor-lbl" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><button class="btn outline" id="go-favs" style="flex:1;min-width:0;padding:0 12px"><span aria-hidden="true" style="font-size:20px">❤️</span>Favoritas <span class="muted" id="fav-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
   <div class="stats" style="margin-top:auto">
     <div class="glass stat"><span>Melhor pontuação</span><b id="best-score">0</b></div>
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Temporadas · v86</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 7 dez · Línguas · v88</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -580,8 +584,8 @@ p{margin:0}
   <div class="verdict" id="rv-verdict"></div>
   <div class="reveal-body">
     <div style="display:flex;flex-direction:column;gap:6px">
-      <h2 class="song-title" id="rv-title"></h2>
-      <span class="muted" style="font-size:17px" id="rv-artist"></span>
+      <h2 class="song-title" id="rv-title" data-noi18n></h2>
+      <span class="muted" style="font-size:17px" id="rv-artist" data-noi18n></span>
       <p id="rv-lyric" style="display:none;margin:8px 0 0;font-size:15px;line-height:1.4"></p>
       <p id="rv-stat" class="rv-stat"></p>
     </div>
@@ -753,6 +757,212 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
+const I18N={
+"Ouve.":["Listen.","Escucha."],
+"Adivinha.":["Guess.","Adivina."],
+"Ganha.":["Win.","Gana."],
+"Um segundo chega? Escolhe o nível e prova que conheces a música.":["Is one second enough? Pick a level and prove you know the song.","¿Basta un segundo? Elige el nivel y demuestra que conoces la canción."],
+"Década":["Decade","Década"],
+"Género":["Genre","Género"],
+"Todas as décadas":["All decades","Todas las décadas"],
+"Anos 60":["60s","Años 60"],"Anos 70":["70s","Años 70"],"Anos 80":["80s","Años 80"],"Anos 90":["90s","Años 90"],
+"Anos 2000":["2000s","Años 2000"],"Anos 2010":["2010s","Años 2010"],"Anos 2020":["2020s","Años 2020"],
+"Anos 80 portugueses":["Portuguese 80s","Años 80 portugueses"],"Anos 80 PT":["PT 80s","Años 80 PT"],
+"Covers: adivinha o original":["Covers: guess the original","Covers: adivina el original"],
+"Natal":["Christmas","Navidad"],"Festival da Canção":["Song Festival","Festival de la Canción"],"Festival":["Festival","Festival"],
+"Filmes":["Movies","Películas"],"Filme":["Movie","Película"],"Verão":["Summer","Verano"],
+"Família":["Family","Familia"],"Família 👨‍👩‍👧":["Family 👨‍👩‍👧","Familia 👨‍👩‍👧"],
+"Top do momento":["Top right now","Top del momento"],"Um artista à escolha":["Pick an artist","Un artista a elegir"],
+"Todos":["All","Todos"],"Todas":["All","Todas"],"Alternativa":["Alternative","Alternativa"],
+"Continuar jogo":["Resume game","Continuar partida"],
+"Jogar a solo":["Play solo","Jugar solo"],"Modo festa":["Party mode","Modo fiesta"],"Modo festa ·":["Party mode ·","Modo fiesta ·"],
+"Sala online":["Online room","Sala online"],"Modo TV":["TV mode","Modo TV"],"Recordes":["High scores","Récords"],"RECORDES":["HIGH SCORES","RÉCORDS"],
+"Perfil":["Profile","Perfil"],"Medalhas":["Medals","Medallas"],"Torneios":["Tournaments","Torneos"],"Favoritas":["Favourites","Favoritas"],
+"Melhor pontuação":["Best score","Mejor puntuación"],"Maior sequência":["Longest streak","Mejor racha"],"maior sequência":["longest streak","mejor racha"],
+"Atualizar":["Update","Actualizar"],"Já tens a versão mais recente":["You already have the latest version","Ya tienes la versión más reciente"],
+"Há uma versão nova. Carrega em \"Instalar nova versão\".":["There is a new version. Tap \"Install new version\".","Hay una versión nueva. Pulsa \"Instalar nueva versión\"."],
+"Instalar nova versão":["Install new version","Instalar nueva versión"],
+"Tema de Natal":["Christmas theme","Tema navideño"],"Tema de Natal: desligado":["Christmas theme: off","Tema navideño: apagado"],
+"Tema de Natal: presépio":["Christmas theme: nativity","Tema navideño: belén"],"Tema de Natal: vermelho e branco":["Christmas theme: red and white","Tema navideño: rojo y blanco"],
+"Natal: presépio":["Christmas: nativity","Navidad: belén"],"Natal: vermelho e branco":["Christmas: red and white","Navidad: rojo y blanco"],"Tema normal":["Normal theme","Tema normal"],
+"Mudar para tema claro":["Switch to light theme","Cambiar a tema claro"],"Mudar para tema escuro":["Switch to dark theme","Cambiar a tema oscuro"],
+"Quanto precisas":["How much do you","¿Cuánto necesitas"],"de ouvir?":["need to hear?","escuchar?"],
+"Menos segundos, mais pontos. Acertar no título e no artista dá bónus.":["Fewer seconds, more points. Getting both title and artist gives a bonus.","Menos segundos, más puntos. Acertar título y artista da bonus."],
+"Insane":["Insane","Insane"],"Difícil":["Hard","Difícil"],"Médio":["Medium","Medio"],"Muito Fácil":["Very easy","Muy fácil"],
+"Até # pontos por ronda":["Up to # points per round","Hasta # puntos por ronda"],
+"Começar":["Start","Empezar"],"Começar ·":["Start ·","Empezar ·"],"Começar · #":["Start · #","Empezar · #"],
+"Modo Sobrevivência":["Survival mode","Modo supervivencia"],"Até falhares 3 · cada vez mais difícil":["Until you miss 3 · harder and harder","Hasta que falles 3 · cada vez más difícil"],
+"# · # rondas":["# · # rounds","# · # rondas"],"# rondas":["# rounds","# rondas"],
+"A escolher músicas…":["Picking songs…","Eligiendo canciones…"],"A carregar…":["Loading…","Cargando…"],"A retomar o jogo…":["Resuming game…","Reanudando la partida…"],
+"Encontrei poucas músicas com excerto. Experimenta outra década, outro género ou outro artista.":["I found too few songs with a preview. Try another decade, genre or artist.","Encontré pocas canciones con fragmento. Prueba otra década, otro género u otro artista."],
+"Não consegui ligar à Deezer. Verifica a ligação à internet e tenta outra vez.":["Couldn't reach Deezer. Check your internet connection and try again.","No pude conectar con Deezer. Revisa tu conexión a internet e inténtalo de nuevo."],
+"Não consegui preparar as músicas. Tenta outra década.":["Couldn't prepare the songs. Try another decade.","No pude preparar las canciones. Prueba otra década."],
+"Voltar":["Back","Volver"],"Voltar ao início":["Back to start","Volver al inicio"],"Início":["Home","Inicio"],"Fechar":["Close","Cerrar"],
+"Ronda":["Round","Ronda"],"Pontos":["Points","Puntos"],"PONTOS":["POINTS","PUNTOS"],"pontos":["points","puntos"],
+"Tocar":["Play","Reproducir"],"Pausar":["Pause","Pausar"],"Ouvir de novo":["Listen again","Escuchar de nuevo"],
+"Começa em":["Starts in","Empieza en"],"Começa em #":["Starts in #","Empieza en #"],
+"Prepara-te…":["Get ready…","Prepárate…"],"Prepara o dedo…":["Get your finger ready…","Prepara el dedo…"],
+"Jogar o joker":["Play the joker","Jugar el comodín"],"Joker ativo":["Joker active","Comodín activo"],
+"Dobra os pontos desta música. Só tens 1 por jogo.":["Doubles the points for this song. Only 1 per game.","Duplica los puntos de esta canción. Solo tienes 1 por partida."],
+"Esta música vale o dobro!":["This song is worth double!","¡Esta canción vale el doble!"],
+"Pista: a capa":["Hint: the cover","Pista: la portada"],"Mostra a capa desfocada. Custa 25% dos pontos.":["Shows the blurred cover. Costs 25% of the points.","Muestra la portada borrosa. Cuesta el 25% de los puntos."],
+"Mais nítida":["Sharper","Más nítida"],"Capa no máximo":["Cover fully shown","Portada al máximo"],
+"Dizer a resposta":["Say the answer","Decir la respuesta"],"Responder por voz":["Answer by voice","Responder por voz"],"Dizer outra vez":["Say it again","Decirlo otra vez"],
+"A ouvir… diz título e artista":["Listening… say title and artist","Escuchando… di título y artista"],"Não ouvi nada. Tenta outra vez":["I didn't hear anything. Try again","No oí nada. Inténtalo de nuevo"],
+"O teu browser não deixa usar o microfone":["Your browser doesn't allow the microphone","Tu navegador no permite usar el micrófono"],
+"Dá autorização ao microfone nas definições do browser":["Allow the microphone in your browser settings","Permite el micrófono en los ajustes del navegador"],
+"Título da música":["Song title","Título de la canción"],"Título":["Title","Título"],"Nome da música":["Song name","Nombre de la canción"],
+"Artista ou banda":["Artist or band","Artista o grupo"],"Artista":["Artist","Artista"],"Nome do artista ou banda":["Artist or band name","Nombre del artista o grupo"],
+"Artista original":["Original artist","Artista original"],"Original":["Original","Original"],"Escreve o nome":["Type the name","Escribe el nombre"],"Escreve o nome do artista":["Type the artist's name","Escribe el nombre del artista"],
+"Começa a escrever o título":["Start typing the title","Empieza a escribir el título"],"Espera que a música acabe…":["Wait for the music to end…","Espera a que termine la música…"],
+"+1 segundo":["+1 second","+1 segundo"],"vale metade":["worth half","vale la mitad"],"Responder":["Answer","Responder"],
+"Não sei, mostra a resposta":["I don't know, show the answer","No sé, muestra la respuesta"],
+"Mais 1 segundo: esta ronda vale metade":["1 more second: this round is worth half","1 segundo más: esta ronda vale la mitad"],
+"Ouve primeiro o excerto":["Listen to the clip first","Escucha primero el fragmento"],"Acabou o tempo!":["Time's up!","¡Se acabó el tiempo!"],
+"Calma! Espera um segundo":["Easy! Wait a second","¡Calma! Espera un segundo"],
+"Não consegui tocar o excerto. Carrega outra vez.":["Couldn't play the clip. Tap again.","No pude reproducir el fragmento. Pulsa otra vez."],
+"Toca no ecrã para ligar o som":["Tap the screen to turn on sound","Toca la pantalla para activar el sonido"],
+"Pausar e continuar mais tarde":["Pause and continue later","Pausar y continuar más tarde"],"Jogo guardado. Continua quando quiseres.":["Game saved. Continue whenever you want.","Partida guardada. Continúa cuando quieras."],
+"Mais difícil! Agora: #":["Harder! Now: #","¡Más difícil! Ahora: #"],
+"Acertaste":["You got it","Acertaste"],"# acertou":["# got it","# acertó"],"nos dois!":["both!","¡los dos!"],"# nos dois!":["# both!","# ¡los dos!"],"Acertaste nos dois!":["You got both!","¡Acertaste los dos!"],"Acertaste em tudo!":["You got everything!","¡Acertaste todo!"],
+"Meio certo:":["Half right:","Medio acierto:"],"Meio certo: #":["Half right: #","Medio acierto: #"],"título e artista":["title and artist","título y artista"],"título":["title","título"],"artista":["artist","artista"],"original":["original","original"],"letra":["lyrics","letra"],"Meio certo: título":["Half right: title","Medio acierto: título"],"Meio certo: artista":["Half right: artist","Medio acierto: artista"],"Meio certo: original":["Half right: original","Medio acierto: original"],
+"A resposta era…":["The answer was…","La respuesta era…"],"Não foi desta":["Not this time","Esta vez no"],
+"Bónus":["Bonus","Bonus"],"Letra":["Lyrics","Letra"],"Excerto de 30 s":["30 s clip","Fragmento de 30 s"],
+"Ver letra":["Show lyrics","Ver letra"],"Próxima":["Next","Siguiente"],"Próxima ·":["Next ·","Siguiente ·"],"Ver resultados":["See results","Ver resultados"],
+"A procurar a letra…":["Looking for lyrics…","Buscando la letra…"],"Não encontrei a letra desta música.":["I couldn't find the lyrics for this song.","No encontré la letra de esta canción."],
+"Esta música é instrumental.":["This song is instrumental.","Esta canción es instrumental."],"Não consegui ligar ao serviço de letras.":["Couldn't reach the lyrics service.","No pude conectar con el servicio de letras."],
+"Letras: LRCLIB":["Lyrics: LRCLIB","Letras: LRCLIB"],
+"Guardar nas favoritas":["Save to favourites","Guardar en favoritas"],"Guardada nas favoritas ❤️":["Saved to favourites ❤️","Guardada en favoritas ❤️"],"Removida das favoritas":["Removed from favourites","Quitada de favoritas"],
+"🔥 Só #% dos jogadores acertaram nesta!":["🔥 Only #% of players got this one!","🔥 ¡Solo el #% de los jugadores acertó esta!"],
+"👏 #% dos jogadores acertaram nesta":["👏 #% of players got this one","👏 El #% de los jugadores acertó esta"],
+"#% dos jogadores acertaram nesta":["#% of players got this one","El #% de los jugadores acertó esta"],
+"🆕 Esta música ainda é nova no FORTY: só # pessoa a ouviu":["🆕 This song is still new on FORTY: only # person has heard it","🆕 Esta canción aún es nueva en FORTY: solo # persona la ha oído"],
+"🆕 Esta música ainda é nova no FORTY: só # pessoas a ouviram":["🆕 This song is still new on FORTY: only # people have heard it","🆕 Esta canción aún es nueva en FORTY: solo # personas la han oído"],
+"Fim do jogo":["Game over","Fin de la partida"],"Novo recorde!":["New record!","¡Nuevo récord!"],"Novo recorde: # músicas!":["New record: # songs!","¡Nuevo récord: # canciones!"],
+"Sobreviveste a # músicas":["You survived # songs","Sobreviviste a # canciones"],"Sobrevivência · #":["Survival · #","Supervivencia · #"],"Recorde sobrevivência":["Survival record","Récord supervivencia"],"# músicas":["# songs","# canciones"],
+"Treino · só as que tinhas falhado":["Practice · only the ones you missed","Entrenamiento · solo las que fallaste"],"Agora acertaste todas!":["Now you got them all!","¡Ahora acertaste todas!"],"Acertaste # de #":["You got # of #","Acertaste # de #"],
+"Treinar as que falhaste":["Practise the ones you missed","Entrena las que fallaste"],"# música · ouve outra vez e tenta de novo":["# song · listen again and retry","# canción · escucha otra vez e inténtalo"],"# músicas · ouve outra vez e tenta de novo":["# songs · listen again and retry","# canciones · escucha otra vez e inténtalo"],
+"Acertos":["Correct","Aciertos"],"Mais acertos":["Most correct","Más aciertos"],"# acertos":["# correct","# aciertos"],"# acerto":["# correct","# acierto"],
+"# ganhou!":["# won!","¡# ganó!"],"Ninguém pontuou!":["Nobody scored!","¡Nadie puntuó!"],"Empate entre equipas!":["The teams tied!","¡Empate entre equipos!"],"Equipa # ganhou!":["Team # won!","¡Ganó el equipo #!"],
+"Partilhar imagem":["Share image","Compartir imagen"],"A preparar a imagem…":["Preparing the image…","Preparando la imagen…"],"Imagem guardada nas transferências":["Image saved to downloads","Imagen guardada en descargas"],"Não consegui criar a imagem.":["Couldn't create the image.","No pude crear la imagen."],
+"🎧 Ouvir as músicas completas":["🎧 Listen to the full songs","🎧 Escuchar las canciones completas"],"# músicas deste jogo · abre no Deezer ou no Spotify":["# songs from this game · open in Deezer or Spotify","# canciones de esta partida · abre en Deezer o Spotify"],
+"Jogar outra vez":["Play again","Jugar otra vez"],"Jogar outra vez (não conta)":["Play again (doesn't count)","Jugar otra vez (no cuenta)"],
+"Subiste para o nível #!":["You reached level #!","¡Subiste al nivel #!"],"Nível #":["Level #","Nivel #"],"Nível # · #":["Level # · #","Nivel # · #"],"Nível #! #":["Level #! #","¡Nivel #! #"],"Nv #":["Lv #","Nv #"],
+"# · # / # XP":["# · # / # XP","# · # / # XP"],"# / # XP para o nível #":["# / # XP to level #","# / # XP para el nivel #"],
+"🎨 Nova cor desbloqueada:":["🎨 New colour unlocked:","🎨 Nuevo color desbloqueado:"],". Escolhe-a no teu Perfil.":[". Choose it in your Profile.",". Elígelo en tu Perfil."],
+"Cores da app":["App colours","Colores de la app"],"As cores aplicam-se no tema escuro, fora dos temas de Natal.":["Colours apply in the dark theme, outside the Christmas themes.","Los colores se aplican en el tema oscuro, fuera de los temas navideños."],
+"Lima":["Lime","Lima"],"Pôr do sol":["Sunset","Atardecer"],"Oceano":["Ocean","Océano"],"Rosa choque":["Hot pink","Rosa chillón"],"Ouro":["Gold","Oro"],"Esmeralda":["Emerald","Esmeralda"],"Gelo":["Ice","Hielo"],"Lava":["Lava","Lava"],
+"Ouvinte":["Listener","Oyente"],"Curioso":["Curious","Curioso"],"Afinado":["In tune","Afinado"],"Trauteador":["Hummer","Tarareador"],"Melómano":["Music lover","Melómano"],"DJ de garagem":["Garage DJ","DJ de garaje"],"Lenda da rádio":["Radio legend","Leyenda de la radio"],"Disco de ouro":["Gold record","Disco de oro"],"Disco de platina":["Platinum record","Disco de platino"],"Mestre FORTY":["FORTY master","Maestro FORTY"],"Veterano":["Veteran","Veterano"],
+"O teu perfil musical":["Your music profile","Tu perfil musical"],"Ainda não há dados.":["No data yet.","Aún no hay datos."],"Ainda sem dados.":["No data yet.","Aún sin datos."],
+"Joga a solo, em desafios ou numa sala online. A cada música, o FORTY aprende que décadas e estilos conheces melhor.":["Play solo, in challenges or in an online room. With every song, FORTY learns which decades and styles you know best.","Juega solo, en desafíos o en una sala online. Con cada canción, FORTY aprende qué décadas y estilos conoces mejor."],
+"És especialista em":["You're an expert in","Eres experto en"],"Os teus últimos # jogos":["Your last # games","Tus últimas # partidas"],"Músicas acertadas":["Songs guessed","Canciones acertadas"],"Categoria":["Category","Categoría"],
+"Temporada de #":["# season","Temporada de #"],"Acaba daqui a # dias. Os # primeiros de cada categoria ganham um troféu.":["Ends in # days. The top # of each category win a trophy.","Termina en # días. Los # primeros de cada categoría ganan un trofeo."],"Acaba daqui a # dia. Os # primeiros de cada categoria ganham um troféu.":["Ends in # day. The top # of each category win a trophy.","Termina en # día. Los # primeros de cada categoría ganan un trofeo."],"# de # músicas. Joga # músicas de uma década para descobrires a tua especialidade.":["# of # songs. Play # songs from a decade to discover your speciality.","# de # canciones. Juega # canciones de una década para descubrir tu especialidad."],"# de #":["# of #","# de #"],"Acertaste":["Correct","Acertaste"],"Por categoria":["By category","Por categoría"],"#% de acertos (# de #)":["#% correct (# of #)","#% de aciertos (# de #)"],"Pontuação dos últimos jogos":["Score of recent games","Puntuación de las últimas partidas"],"Joga 5 músicas de uma década para descobrires a tua especialidade.":["Play 5 songs from a decade to discover your speciality.","Juega 5 canciones de una década para descubrir tu especialidad."],"Resposta mais rápida":["Fastest answer","Respuesta más rápida"],"Por década e estilo":["By decade and style","Por década y estilo"],"pontos em #":["points in #","puntos en #"],
+"Os teus troféus":["Your trophies","Tus trofeos"],"Ainda não entraste na temporada. Joga a solo e guarda o teu recorde na tabela de recordes de uma categoria.":["You haven't entered the season yet. Play solo and save your score in a category's high-score table.","Aún no has entrado en la temporada. Juega solo y guarda tu récord en la tabla de una categoría."],
+"Ganhas a jogar a solo, em desafios e nas salas online. Ficam guardadas neste aparelho.":["Earned playing solo, in challenges and in online rooms. Saved on this device.","Se ganan jugando solo, en desafíos y en salas online. Se guardan en este dispositivo."],
+"Medalha nova":["New medal","Medalla nueva"],
+"As tuas favoritas":["Your favourites","Tus favoritas"],"Carrega no ♡ durante a revelação ou no fim do jogo. Ficam guardadas neste aparelho. Para ouvires a música inteira, abre-a no Deezer ou no Spotify.":["Tap ♡ during the reveal or at the end of the game. They're saved on this device. To hear the full song, open it in Deezer or Spotify.","Pulsa ♡ durante la revelación o al final de la partida. Se guardan en este dispositivo. Para escuchar la canción entera, ábrela en Deezer o Spotify."],
+"Ainda não tens favoritas. Durante o jogo, carrega no ♡ quando aparecer uma música de que gostes.":["No favourites yet. During the game, tap ♡ when a song you like appears.","Aún no tienes favoritas. Durante la partida, pulsa ♡ cuando salga una canción que te guste."],
+"# música":["# song","# canción"],
+"Torneio entre amigos":["Friends tournament","Torneo entre amigos"],"Criar torneio":["Create tournament","Crear torneo"],"Entrar com código":["Join with code","Entrar con código"],
+"Joga com o teu grupo de amigos durante a semana. Conta a soma dos teus":["Play with your group of friends during the week. What counts is the sum of your","Juega con tu grupo de amigos durante la semana. Cuenta la suma de tus"],
+"5 melhores jogos":["5 best games","5 mejores partidas"],"(a solo ou nas salas). A tabela recomeça à segunda-feira. Faltam":["(solo or in rooms). The table restarts on Monday. Days left:","(solo o en salas). La tabla se reinicia el lunes. Faltan"],
+"# dias":["# days","# días"],"# dia":["# day","# día"],"# dias.":["# days.","# días."],
+"Ainda não estás em nenhum torneio. Cria um e envia o link aos teus amigos.":["You're not in any tournament yet. Create one and send the link to your friends.","Aún no estás en ningún torneo. Crea uno y envía el enlace a tus amigos."],
+"ainda não jogaste esta semana":["you haven't played this week","aún no has jugado esta semana"],
+"Criar um torneio":["Create a tournament","Crear un torneo"],"Entrar num torneio":["Join a tournament","Entrar en un torneo"],"Nome do torneio":["Tournament name","Nombre del torneo"],"Código do torneio":["Tournament code","Código del torneo"],
+"Criar":["Create","Crear"],"Entrar":["Join","Entrar"],"Cancelar":["Cancel","Cancelar"],
+"Soma dos 5 melhores jogos de cada um, desde segunda-feira. Faltam":["Sum of each player's 5 best games since Monday. Days left:","Suma de las 5 mejores partidas de cada uno desde el lunes. Faltan"],
+"para acabar a semana.":["until the week ends.","para acabar la semana."],"Semana passada":["Last week","Semana pasada"],
+"Jogar agora":["Play now","Jugar ahora"],"Convidar amigos":["Invite friends","Invitar amigos"],"Sair do torneio":["Leave tournament","Salir del torneo"],"Entrar neste torneio":["Join this tournament","Entrar en este torneo"],
+"🏆 Torneios desta semana":["🏆 This week's tournaments","🏆 Torneos de esta semana"],"Torneio criado! Envia o link aos teus amigos":["Tournament created! Send the link to your friends","¡Torneo creado! Envía el enlace a tus amigos"],"Entraste no torneio!":["You joined the tournament!","¡Entraste en el torneo!"],"Saíste do torneio":["You left the tournament","Saliste del torneo"],
+"O nome do torneio tem de ter 2 a 24 letras.":["The tournament name must have 2 to 24 letters.","El nombre del torneo debe tener de 2 a 24 letras."],"Já criaste muitos torneios hoje. Tenta amanhã.":["You've created many tournaments today. Try tomorrow.","Has creado muchos torneos hoy. Inténtalo mañana."],
+"Já estás em 8 torneios. Sai de um para entrar noutro.":["You're already in 8 tournaments. Leave one to join another.","Ya estás en 8 torneos. Sal de uno para entrar en otro."],"Não encontrei esse torneio. Confirma o código.":["I couldn't find that tournament. Check the code.","No encontré ese torneo. Revisa el código."],
+"Este torneio já tem 30 jogadores.":["This tournament already has 30 players.","Este torneo ya tiene 30 jugadores."],"Já há alguém com esse nome neste torneio. Escolhe outro.":["Someone in this tournament already has that name. Pick another.","Ya hay alguien con ese nombre en este torneo. Elige otro."],
+"O teu nome tem de ter 2 a 12 letras ou números.":["Your name must have 2 to 12 letters or numbers.","Tu nombre debe tener de 2 a 12 letras o números."],"O nome tem de ter 2 a 12 letras ou números.":["The name must have 2 to 12 letters or numbers.","El nombre debe tener de 2 a 12 letras o números."],
+"Não consegui ligar ao servidor. Tenta outra vez.":["Couldn't reach the server. Try again.","No pude conectar con el servidor. Inténtalo de nuevo."],"Não consegui ligar ao servidor. Verifica a internet e tenta outra vez.":["Couldn't reach the server. Check your internet and try again.","No pude conectar con el servidor. Revisa internet e inténtalo de nuevo."],
+"Verifica a internet e tenta outra vez.":["Check your internet and try again.","Revisa internet e inténtalo de nuevo."],"Sem ligação":["No connection","Sin conexión"],"Sem ligação. Tenta outra vez.":["No connection. Try again.","Sin conexión. Inténtalo de nuevo."],
+"Sem ligação. A resposta pode não ter chegado.":["No connection. Your answer may not have arrived.","Sin conexión. La respuesta puede no haber llegado."],"Sem ligação. Não consegui criar a sala.":["No connection. Couldn't create the room.","Sin conexión. No pude crear la sala."],
+"O teu nome":["Your name","Tu nombre"],"NOME":["NAME","NOMBRE"],"Ex.: Quarenta":["E.g.: Quarenta","Ej.: Quarenta"],"Ex.: o teu artista preferido":["E.g.: your favourite artist","Ej.: tu artista favorito"],"Ex.: “Last Christmas dos Wham!”":["E.g.: “Last Christmas by Wham!”","Ej.: “Last Christmas de Wham!”"],
+"Como te chamas?":["What's your name?","¿Cómo te llamas?"],"Como te chamas? O teu amigo vai ver o teu nome.":["What's your name? Your friend will see it.","¿Cómo te llamas? Tu amigo verá tu nombre."],"Continuar":["Continue","Continuar"],
+"Quem joga?":["Who's playing?","¿Quién juega?"],"+ Adicionar jogador":["+ Add player","+ Añadir jugador"],"Jogador 1":["Player 1","Jugador 1"],"Jogador 2":["Player 2","Jugador 2"],"Nome do jogador #":["Player # name","Nombre del jugador #"],
+"Depois de ouvirem, quem souber carrega no seu botão primeiro e responde. Se falhar, os outros podem tentar.":["After listening, whoever knows taps their button first and answers. If they miss, the others can try.","Después de escuchar, quien lo sepa pulsa su botón primero y responde. Si falla, los demás pueden intentarlo."],
+"Quem sabe? Carrega no teu botão":["Who knows? Tap your button","¿Quién lo sabe? Pulsa tu botón"],"Falhaste esta. Agora os outros podem tentar.":["You missed it. Now the others can try.","Fallaste. Ahora los demás pueden intentarlo."],"# falhou! Os outros podem tentar":["# missed! The others can try","¡# falló! Los demás pueden intentarlo"],
+"Ninguém sabe? Revelar já":["Nobody knows? Reveal now","¿Nadie lo sabe? Revelar ya"],"Revelar já":["Reveal now","Revelar ya"],"Ninguém sabia esta":["Nobody knew this one","Nadie sabía esta"],
+"Jogar em grupo":["Play as a group","Jugar en grupo"],"Cada pessoa joga no seu telemóvel. Todos ouvem a mesma música ao mesmo tempo e veem a pontuação de todos em direto.":["Each person plays on their own phone. Everyone hears the same song at the same time and sees all the scores live.","Cada persona juega en su móvil. Todos escuchan la misma canción a la vez y ven las puntuaciones en directo."],
+"Criar sala":["Create room","Crear sala"],"Escolhes a década e o nível. Recebes um código para dar aos outros.":["You pick the decade and level. You get a code to give the others.","Eliges la década y el nivel. Recibes un código para darlo a los demás."],
+"Entrar numa sala":["Join a room","Entrar en una sala"],"Código da sala":["Room code","Código de la sala"],"CÓDIGO DA SALA":["ROOM CODE","CÓDIGO DE LA SALA"],"O código tem 4 letras":["The code has 4 letters","El código tiene 4 letras"],
+"A criar a sala…":["Creating the room…","Creando la sala…"],"Não consegui criar a sala.":["Couldn't create the room.","No pude crear la sala."],"Não consegui entrar na sala":["Couldn't join the room","No pude entrar en la sala"],
+"Não encontrei essa sala":["I couldn't find that room","No encontré esa sala"],"Não encontrei essa sala. Confirma o código.":["I couldn't find that room. Check the code.","No encontré esa sala. Revisa el código."],
+"Essa sala já tem 12 jogadores.":["That room already has 12 players.","Esa sala ya tiene 12 jugadores."],"Esse jogo já começou. Pede um código novo.":["That game has already started. Ask for a new code.","Esa partida ya empezó. Pide un código nuevo."],
+"Já há alguém com esse nome nesta sala. Escolhe outro.":["Someone in this room already has that name. Pick another.","Ya hay alguien con ese nombre en esta sala. Elige otro."],"Há demasiadas salas abertas. Tenta daqui a pouco.":["Too many rooms are open. Try again shortly.","Hay demasiadas salas abiertas. Inténtalo dentro de poco."],
+"Já não estás nesta sala":["You're no longer in this room","Ya no estás en esta sala"],"A sala terminou":["The room has ended","La sala ha terminado"],"Desligado pelo anfitrião.":["Removed by the host.","Desconectado por el anfitrión."],
+"Partilhar o código":["Share the code","Compartir el código"],"Partilhar":["Share","Compartir"],"Link copiado":["Link copied","Enlace copiado"],"Link copiado. Cola-o no WhatsApp":["Link copied. Paste it in WhatsApp","Enlace copiado. Pégalo en WhatsApp"],
+"Quando estiverem todos, carrega em Começar.":["When everyone is in, tap Start.","Cuando estén todos, pulsa Empezar."],"À espera que o anfitrião carregue em Começar…":["Waiting for the host to tap Start…","Esperando a que el anfitrión pulse Empezar…"],"À espera que o anfitrião comece…":["Waiting for the host to start…","Esperando a que empiece el anfitrión…"],
+"À espera do anfitrião":["Waiting for the host","Esperando al anfitrión"],"À espera de":["Waiting for","Esperando a"],"Sair da sala":["Leave room","Salir de la sala"],"Sair":["Leave","Salir"],"· máximo 12":["· max 12","· máximo 12"],"/ 30 jogadores":["/ 30 players","/ 30 jugadores"],
+"Resposta enviada":["Answer sent","Respuesta enviada"],"Já responderam todos!":["Everyone has answered!","¡Ya respondieron todos!"],"Alguém foi mais rápido!":["Someone was faster!","¡Alguien fue más rápido!"],"Já falhaste esta":["You already missed this one","Ya fallaste esta"],
+"º lugar na sala":["th place in the room","º puesto en la sala"],"Ganhei a sala!":["I won the room!","¡Gané la sala!"],"Reações":["Reactions","Reacciones"],"Enviar reação":["Send reaction","Enviar reacción"],
+"Boa jogada!":["Nice one!","¡Buena jugada!"],"Que música!":["What a song!","¡Qué canción!"],"Essa era fácil!":["That was easy!","¡Esa era fácil!"],"Não acredito!":["I can't believe it!","¡No me lo creo!"],"Vou ganhar!":["I'm going to win!","¡Voy a ganar!"],"Sorte!":["Lucky!","¡Suerte!"],"Estou a aquecer":["I'm warming up","Estoy calentando"],"Sei!":["I know it!","¡Lo sé!"],
+"🔔 Modo campainha":["🔔 Buzzer mode","🔔 Modo pulsador"],"Quem carrega primeiro responde. Se falhar, os outros podem tentar.":["Whoever presses first answers. If they miss, the others can try.","Quien pulsa primero responde. Si falla, los demás pueden intentarlo."],
+"Sabes? Carrega na campainha!":["Know it? Hit the buzzer!","¿Lo sabes? ¡Pulsa el pulsador!"],"Quem sabe? Carreguem na campainha!":["Who knows? Hit the buzzer!","¿Quién lo sabe? ¡Pulsad el pulsador!"],"És tu! Responde":["It's you! Answer","¡Eres tú! Responde"],
+"carregou primeiro!":["pressed first!","¡pulsó primero!"],"carregou primeiro… a responder":["pressed first… answering","pulsó primero… respondiendo"],"Os outros ainda podem carregar na campainha…":["The others can still hit the buzzer…","Los demás aún pueden pulsar el pulsador…"],
+"👥 Equipas":["👥 Teams","👥 Equipos"],"Vermelha contra Azul. Os pontos de cada equipa somam-se.":["Red against Blue. Each team's points are added up.","Rojo contra Azul. Los puntos de cada equipo se suman."],"🔴 Vermelha":["🔴 Red","🔴 Rojo"],"🔵 Azul":["🔵 Blue","🔵 Azul"],"Vermelha":["Red","Rojo"],"Azul":["Blue","Azul"],
+"Ligar a TV":["Connect the TV","Conectar la TV"],"A televisão mostra as perguntas e a pontuação em grande e toca a música. Os telemóveis servem só para responder.":["The TV shows the questions and scores in big and plays the music. Phones are only for answering.","La televisión muestra las preguntas y la puntuación en grande y reproduce la música. Los móviles solo sirven para responder."],
+"Na TV (ou num computador ligado à TV), abre o browser e escreve na barra de endereço:":["On the TV (or a computer connected to the TV), open the browser and type in the address bar:","En la TV (o un ordenador conectado a la TV), abre el navegador y escribe en la barra de direcciones:"],
+"Num telemóvel, cria uma":["On a phone, create an","En un móvil, crea una"],"e escreve o código":["and type the code","y escribe el código"],"Escreve aqui o código da sala e carrega em":["Type the room code here and tap","Escribe aquí el código de la sala y pulsa"],
+"No telemóvel abre":["On your phone open","En el móvil abre"],"Ou aponta a câmara do telemóvel":["Or point your phone's camera","O apunta la cámara del móvil"],"Ou cria uma sala nova":["Or create a new room","O crea una sala nueva"],"Entra no jogo":["Join the game","Entra en la partida"],
+"Respondam nos telemóveis!":["Answer on your phones!","¡Responded en los móviles!"],"Respondam nos telemóveis! Faltam":["Answer on your phones! Left:","¡Responded en los móviles! Faltan"],
+"📺 A TV está ligada a esta sala. A música vai tocar na TV.":["📺 The TV is connected to this room. The music will play on the TV.","📺 La TV está conectada a esta sala. La música sonará en la TV."],"TV ligada: a música toca na TV":["TV connected: music plays on the TV","TV conectada: la música suena en la TV"],"A TV desligou-se: o som volta ao telemóvel":["The TV disconnected: sound returns to the phone","La TV se desconectó: el sonido vuelve al móvil"],
+"Desafia um amigo":["Challenge a friend","Desafía a un amigo"],"Ele joga as mesmas # músicas e vê se te bate.":["They play the same # songs and see if they can beat you.","Juega las mismas # canciones y ve si te gana."],"Criar desafio":["Create challenge","Crear desafío"],
+"A preparar o desafio…":["Preparing the challenge…","Preparando el desafío…"],"Desafio criado":["Challenge created","Desafío creado"],"Manda este link. O teu amigo ouve exatamente as mesmas músicas.":["Send this link. Your friend hears exactly the same songs.","Envía este enlace. Tu amigo escucha exactamente las mismas canciones."],
+"Desafio":["Challenge","Desafío"],"O teu desafio":["Your challenge","Tu desafío"],"Pontos a bater":["Points to beat","Puntos a batir"],"Aceitar desafio":["Accept challenge","Aceptar desafío"],"Desafio ganho":["Challenge won","Desafío ganado"],
+"Desafio não encontrado":["Challenge not found","Desafío no encontrado"],"Confirma o link que te mandaram.":["Check the link you were sent.","Revisa el enlace que te enviaron."],"Este desafio já não existe.":["This challenge no longer exists.","Este desafío ya no existe."],
+"Este desafio já tem jogadores demais.":["This challenge already has too many players.","Este desafío ya tiene demasiados jugadores."],"Este jogo não pode ser usado como desafio.":["This game can't be used as a challenge.","Esta partida no puede usarse como desafío."],"Já criaste muitos desafios. Espera um pouco.":["You've created many challenges. Wait a bit.","Has creado muchos desafíos. Espera un poco."],
+"🔔 Avisar-me quando o meu amigo jogar":["🔔 Notify me when my friend plays","🔔 Avisarme cuando mi amigo juegue"],"🔔 Avisos ligados":["🔔 Notifications on","🔔 Avisos activados"],"🔔 Vais receber um aviso quando o teu amigo jogar":["🔔 You'll get a notification when your friend plays","🔔 Recibirás un aviso cuando tu amigo juegue"],
+"Este browser não suporta avisos. No iPhone, instala primeiro o FORTY no ecrã principal.":["This browser doesn't support notifications. On iPhone, first add FORTY to the home screen.","Este navegador no admite avisos. En iPhone, instala primero FORTY en la pantalla de inicio."],
+"Os avisos ficaram bloqueados. Podes ligá-los nas definições do browser.":["Notifications are blocked. You can turn them on in the browser settings.","Los avisos están bloqueados. Puedes activarlos en los ajustes del navegador."],"Não consegui ligar os avisos. Tenta outra vez.":["Couldn't turn on notifications. Try again.","No pude activar los avisos. Inténtalo de nuevo."],
+"INSERE MOEDA":["INSERT COIN","INSERTA MONEDA"],"Guardar recorde":["Save score","Guardar récord"],"Ver recordes":["See high scores","Ver récords"],"Melhor:":["Best:","Mejor:"],
+"Esse nome já pertence a outro jogador. Escolhe outro.":["That name belongs to another player. Pick another.","Ese nombre pertenece a otro jugador. Elige otro."],"Esta categoria já tem 30 jogadores e a tua pontuação não chega para entrar.":["This category already has 30 players and your score isn't enough to get in.","Esta categoría ya tiene 30 jugadores y tu puntuación no basta para entrar."],
+"Como continua a letra?":["How do the lyrics continue?","¿Cómo sigue la letra?"],"Escreve a frase seguinte":["Type the next line","Escribe la frase siguiente"],"Completa a letra":["Complete the lyrics","Completa la letra"],
+"Joga 25 jogos até ao fim.":["Play 25 games to the end.","Juega 25 partidas hasta el final."],"Acerta 7 ou mais num jogo de Covers.":["Get 7 or more in a Covers game.","Acierta 7 o más en una partida de Covers."],"Bate a pontuação de um amigo num desafio.":["Beat a friend's score in a challenge.","Supera la puntuación de un amigo en un desafío."],
+"Detetive de covers":["Covers detective","Detective de covers"],
+"Consegues fazer melhor?":["Can you do better?","¿Puedes hacerlo mejor?"],"A minha pontuação":["My score","Mi puntuación"],"Músicas que adivinhei":["Songs I guessed","Canciones que adiviné"],
+"Tu":["You","Tú"],"Alguém":["Someone","Alguien"],"Voltar ao jogo":["Back to the game","Volver a la partida"],
+"base ·":["base ·","base ·"],"metade por +1 s":["half for +1 s","mitad por +1 s"],"joker x2":["joker x2","comodín x2"],"+100 rapidez":["+100 speed","+100 rapidez"],"sequência x#":["streak x#","racha x#"],"pista −#%":["hint −#%","pista −#%"],
+"Sequência de ##":["Streak of ##","Racha de ##"],"Cover":["Cover","Cover"],"Covers":["Covers","Covers"],"Pimba":["Pimba","Pimba"],
+"# jogadores":["# players","# jugadores"],"Fiz # pontos no FORTY!":["I scored # points on FORTY!","¡Hice # puntos en FORTY!"],"# ganhou com # pontos no FORTY!":["# won with # points on FORTY!","¡# ganó con # puntos en FORTY!"],"Modo festa · # jogadores":["Party mode · # players","Modo fiesta · # jugadores"],"Empate a zero!":["Nil-nil draw!","¡Empate a cero!"],"# · #":["# · #","# · #"],"# jogador":["# player","# jugador"],"# jogos":["# games","# partidas"],"# jogo":["# game","# partida"]
+};
+// ---------- languages: Português (original), English, Español — chosen with the flag at the top ----------
+const LANGS=[['pt','🇵🇹','Português'],['en','🇬🇧','English'],['es','🇪🇸','Español']];
+let LANG='pt';try{LANG=JSON.parse(localStorage.getItem('forty.lang'))||'pt'}catch(e){}if(!LANGS.some(l=>l[0]===LANG))LANG='pt';
+const I18N_RX=[];const NUMRX=/\d+(?:[ \u00a0.,]\d{3})*(?:[.,]\d+)?/g;
+const I18N_NAMES=['pontos em #','Mais difícil! Agora: #','# acertou','# nos dois!','# ganhou!','Equipa # ganhou!','# falhou! Os outros podem tentar','Sobrevivência · #','Temporada de #','Nível # · #','Nível #! #','# · #','Começar · #','# ganhou com # pontos no FORTY!','Meio certo: #'];
+for(const k of I18N_NAMES)if(I18N[k])I18N_RX.push([new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,'(.+?)')+'$'),k]);
+I18N_RX.sort((a,b)=>b[1].length-a[1].length);
+function trCore(v){const li=LANG==='en'?0:1;let d=I18N[v];if(d)return d[li];
+  const nums=[];const k=v.replace(NUMRX,m=>{nums.push(m);return '#'});d=I18N[k];
+  if(d&&nums.length){let i=0;return d[li].replace(/#/g,()=>nums[i++]??'')}
+  for(const [rx,key] of I18N_RX){const m=v.match(rx);if(m){const caps=m.slice(1).map(c=>trCore(c.trim())||c);let i=0;return I18N[key][li].replace(/#/g,()=>caps[i++]??'')}}
+  return null}
+function tr(s){if(LANG==='pt'||s==null)return s;const v=String(s);const t=v.replace(/\s+/g,' ').trim();if(!t)return v;const r=trCore(t);return r==null?v:v.replace(t,r)}
+const TRD=new WeakMap();
+function trNode(n){if(n.parentElement&&n.parentElement.closest('script,style,[data-noi18n]'))return;const v=n.nodeValue;if(!v||!/[A-Za-zÀ-ú]/.test(v))return;
+  if(TRD.get(n)===v)return;const lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];const t=v.replace(/\s+/g,' ').trim();const r=trCore(t);
+  if(r!=null&&r!==t){const nv=lead+r+trail;TRD.set(n,nv);n.nodeValue=nv}else TRD.set(n,v)}
+function trAttrs(el){if(el.closest('[data-noi18n]'))return;for(const a of ['placeholder','aria-label','title']){const v=el.getAttribute&&el.getAttribute(a);if(v){const r=trCore(v.replace(/\s+/g,' ').trim());if(r!=null&&r!==v)el.setAttribute(a,r)}}}
+function trTree(root){if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;trAttrs(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trAttrs)}
+if(LANG!=='pt'){document.documentElement.lang=LANG==='en'?'en':'es';trTree(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trAttrs(m.target);else m.addedNodes.forEach(trTree)}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']})}
+function langUI(){const top=document.querySelector('#xmas');if(!top)return;const cur=LANGS.find(l=>l[0]===LANG);
+  const b=document.createElement('button');b.className='icon-btn lang-btn';b.id='lang';b.setAttribute('aria-label','Língua / Language / Idioma');b.textContent=cur[1];top.parentElement.insertBefore(b,top);
+  const m=document.createElement('div');m.className='lang-menu glass';m.id='lang-menu';m.setAttribute('data-noi18n','');
+  m.innerHTML=LANGS.map(l=>`<button data-lang="${l[0]}" class="${l[0]===LANG?'on':''}"><span>${l[1]}</span>${l[2]}</button>`).join('');document.body.appendChild(m);
+  b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.right=Math.max(12,innerWidth-r.right)+'px';m.classList.toggle('on')};
+  document.addEventListener('click',e=>{if(!e.target.closest('#lang-menu'))m.classList.remove('on')});
+  m.onclick=e=>{const x=e.target.closest('[data-lang]');if(!x)return;if(x.dataset.lang===LANG){m.classList.remove('on');return}
+    try{localStorage.setItem('forty.lang',JSON.stringify(x.dataset.lang))}catch(err){}location.reload()}}
+langUI();
 // ---------- config ----------
 const LEVELS=[
   {id:'insane',secs:1,name:'Insane',color:'#FF5C8A',title:1000,artist:600,both:2000},
@@ -1851,7 +2061,7 @@ function splitSpoken(txt,t){
 $('mic').onclick=()=>{
   if(!SpeechRec)return;if(micOn){micStop();return}
   try{rec=new SpeechRec()}catch(e){toast('O teu browser não deixa usar o microfone');return}
-  rec.lang='pt-PT';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+  rec.lang=LANG==='en'?'en-US':LANG==='es'?'es-ES':'pt-PT';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
   micOn=true;$('mic').classList.add('on');$('mic-lbl').textContent='A ouvir… diz título e artista';vibrate(12);
   const said=$('mic-said');said.style.display='block';said.textContent='Ex.: “Last Christmas dos Wham!”';
   rec.onresult=e=>{const r=e.results[e.results.length-1];said.textContent='“'+r[0].transcript+'”';
@@ -2236,7 +2446,7 @@ function xpProfileHtml(){const x=store.get('xp',0),L=xpLevel(x),cur=store.get('a
    <p class="muted" style="margin:0;font-size:12px">As cores aplicam-se no tema escuro, fora dos temas de Natal.</p></div><div id="prof-season"></div>`}
 // ---------- monthly seasons: the top 3 of each category win a trophy at the end of the month ----------
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const mesDe=d=>{const [y,m]=String(d).split('-').map(Number);return MESES[m-1]+' '+y};
+const mesDe=d=>{const [y,m]=String(d).split('-').map(Number);if(LANG!=='pt'){try{return new Date(y,m-1,15).toLocaleString(LANG==='en'?'en-GB':'es-ES',{month:'long',year:'numeric'})}catch(e){}}return MESES[m-1]+' '+y};
 async function seasonLoad(){const box=$('prof-season');if(!box)return;let r=null;try{r=await rpc('forty_season',{p_token:hofToken()})}catch(e){}
   if(!r||!r.ok)return;const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Lisbon'}));const end=new Date(now.getFullYear(),now.getMonth()+1,1);const dl=Math.ceil((end-now)/864e5);
   const cup=['🥇','🥈','🥉'];store.set('trophies',r.trophies.length);
@@ -2249,7 +2459,7 @@ applyAccent();
 // ---------- share the result as an image ----------
 // ---------- per-song statistics shared by all players ----------
 const STAT={};
-async function songStat(id,hit){STAT[id]=null;statShow();try{const r=await rpc('forty_song_stat',{p_id:id,p_hit:hit});if(r&&r.ok){STAT[id]=r;statShow()}}catch(e){}}
+async function songStat(id,hit){STAT[id]=null;statShow();try{const r=await rpc('forty_song_stat',{p_id:id,p_hit:hit});if(r&&r.ok&&r.plays>0){STAT[id]=r;statShow()}}catch(e){}}
 function statShow(){const el=$('rv-stat');const t=S.current;if(!el||!t)return;const r=STAT[t.id];if(!r){el.classList.remove('on');el.textContent='';return}
   const pct=Math.round(r.hits/r.plays*100);
   el.textContent=r.plays<5?'🆕 Esta música ainda é nova no FORTY: só '+r.plays+(r.plays===1?' pessoa a ouviu':' pessoas a ouviram'):pct<=25?'🔥 Só '+pct+'% dos jogadores acertaram nesta!':pct>=75?'👏 '+pct+'% dos jogadores acertaram nesta':pct+'% dos jogadores acertaram nesta';
@@ -2278,7 +2488,7 @@ const dzLink=t=>'https://www.deezer.com/track/'+t.id;
 const spLink=t=>'https://open.spotify.com/search/'+encodeURIComponent((t.title_short||t.title)+' '+(t.artist&&t.artist.name||''));
 function playedTracks(){const n=S.survival?S.i:S.totalRounds;return (S.tracks||[]).slice(0,n).filter(t=>t&&t.id&&!t._line)}
 function songRow(t,mark){const c=hiRes(t.album&&t.album.cover_xl,250)||(t.album&&t.album.cover_xl)||'';const nm=t.title_short||t.title;
-  return `<div class="song-row">${c?`<img src="${esc(c)}" alt="" loading="lazy">`:'<i class="ph"></i>'}<span class="si"><b>${esc(nm)}</b><small>${mark||''}${esc(t._orig?t._orig+' · versão de '+t.artist.name:t.artist.name)}</small></span>
+  return `<div class="song-row">${c?`<img src="${esc(c)}" alt="" loading="lazy">`:'<i class="ph"></i>'}<span class="si" data-noi18n><b>${esc(nm)}</b><small>${mark||''}${esc(t._orig?t._orig+' · versão de '+t.artist.name:t.artist.name)}</small></span>
    <button class="fav-btn" data-fav="${t.id}" aria-label="Favorita" aria-pressed="false">♡</button>
    <span class="lks"><a class="lk dz" href="${dzLink(t)}" target="_blank" rel="noopener" aria-label="Ouvir ${esc(nm)} no Deezer">Deezer</a><a class="lk sp" href="${spLink(t)}" target="_blank" rel="noopener" aria-label="Ouvir ${esc(nm)} no Spotify">Spotify</a></span></div>`}
 // ---------- review the songs you missed ----------
@@ -2299,7 +2509,7 @@ function shLoad(src){return new Promise(r=>{if(!src)return r(null);const i=new I
 function shRR(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 function shFit(x,txt,max){if(x.measureText(txt).width<=max)return txt;while(txt.length>1&&x.measureText(txt+'…').width>max)txt=txt.slice(0,-1);return txt+'…'}
 async function shDraw(withCovers){
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');{const ft=x.fillText.bind(x),mt=x.measureText.bind(x);x.fillText=(t,...a)=>ft(tr(t),...a);x.measureText=t=>mt(tr(t))}
   const cs=getComputedStyle(document.documentElement);const A=(cs.getPropertyValue('--accent')||'#C4FF4D').trim(),B=(cs.getPropertyValue('--accent2')||'#58E9FF').trim();
   try{await document.fonts.load('700 100px Sora');await document.fonts.load('600 40px Inter')}catch(e){}
   // background: deep night with two soft colour glows
@@ -2368,7 +2578,7 @@ async function shareImage(btn){
   const file=new File([res.blob],'forty-resultado.png',{type:'image/png'});
   const me=S.scores[S.mode==='solo'?0:S.me]||S.scores[0];
   const top=[...S.scores].sort((a,b)=>b.score-a.score)[0];
-  const text=(S.mode==='party'?top.name+' ganhou com '+fmt(top.score)+' pontos no FORTY!':'Fiz '+fmt(me.score)+' pontos no FORTY!')+' Consegues fazer melhor? 🎵 '+location.origin;
+  const text=tr(S.mode==='party'?top.name+' ganhou com '+fmt(top.score)+' pontos no FORTY!':'Fiz '+fmt(me.score)+' pontos no FORTY!')+' '+tr('Consegues fazer melhor?')+' 🎵 '+location.origin;
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'FORTY',text});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(res.blob);a.download='forty-resultado.png';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Imagem guardada nas transferências')}
