@@ -55,6 +55,16 @@
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @media (prefers-reduced-motion:no-preference){}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.2}}
+#catban{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,820px);height:var(--catH);z-index:0;pointer-events:none;display:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+:root{--catH:min(calc(min(100vw,820px)*.75),54vh)}
+@media (min-width:821px){#catban{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 62%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}}
+#catban i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s ease}
+#catban i.on{opacity:1}
+#catban b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.3) 100%)}
+:root[data-xmas="0"]:has(#s-home.on) #catban.has{display:block}
+:root[data-xmas="0"] #s-home.ban .disc{display:none}
+:root[data-xmas="0"] #s-home.ban .hero{margin-top:calc(var(--catH) - 110px);text-shadow:0 2px 18px rgba(0,0,0,.55)}
+:root[data-xmas="0"] #s-home.ban .hero b{text-shadow:none;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
 :root[data-xmas="1"] #snow{display:block}
 #xmas[aria-pressed="true"]{background:linear-gradient(140deg,var(--accent),var(--accent2));color:var(--on-accent);border-color:transparent}
@@ -246,6 +256,7 @@ p{margin:0}
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 <div id="nat" aria-hidden="true"><i></i><b></b></div>
+<div id="catban" aria-hidden="true"><i></i><i></i><b></b></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="app">
 
@@ -284,7 +295,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Natal em Portugal · v60</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Muros por categoria · v61</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -708,7 +719,19 @@ const audio=new Audio();audio.preload='auto';
 let stopTimer=null,progRAF=null;
 
 // ---------- home ----------
-function renderHome(){if(!PLAYLISTS.some(p=>p.id===S.playlist))S.playlist='mix';
+// category banner (graffiti walls; Natal uses its photo)
+const CB='https://res.cloudinary.com/tmfyqzxv/image/upload/f_auto,q_auto,w_1400/forty/';
+const CAT_IMG={'60s':'cat-60s','70s':'cat-70s','80s':'cat-80s','90s':'cat-90s','00s':'cat-00s','10s':'cat-10s','20s':'cat-20s',pimba:'cat-pimba',top:'cat-20s',natal:'natal-horizontal'};
+const CAT_ROT=['cat-60s','cat-70s','cat-80s','cat-90s','cat-00s','cat-10s','cat-20s'];
+let cbTimer=null,cbIdx=0,cbLayer=0,cbCur='';
+function cbShow(id){if(id===cbCur)return;cbCur=id;const L=$('catban').querySelectorAll('i');cbLayer^=1;const el=L[cbLayer],old=L[cbLayer^1];
+  const im=new Image();im.onload=()=>{el.style.backgroundImage=`url("${im.src}")`;el.classList.add('on');old.classList.remove('on')};im.src=CB+id+'.jpg'}
+function updateCatBanner(){const pl=S.playlist;clearInterval(cbTimer);cbTimer=null;
+  const one=CAT_IMG[pl];$('catban').classList.add('has');$('s-home').classList.add('ban');
+  if(one){cbShow(one);return}
+  cbShow(CAT_ROT[cbIdx%CAT_ROT.length]);
+  if(!reduced)cbTimer=setInterval(()=>{if(document.hidden||screen!=='home')return;cbIdx++;cbShow(CAT_ROT[cbIdx%CAT_ROT.length])},5000)}
+function renderHome(){updateCatBanner();if(!PLAYLISTS.some(p=>p.id===S.playlist))S.playlist='mix';
   $('best-score').textContent=fmt(store.get('best',0));
   $('best-streak').textContent=store.get('bestStreak',0);
   $('playlists').innerHTML=PLAYLISTS.map(p=>`<button class="chip${p.id===S.playlist?' on':''}" data-pl="${p.id}" aria-pressed="${p.id===S.playlist}">${esc(p.name)}</button>`).join('');
