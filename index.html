@@ -136,6 +136,10 @@ body.tvmode .rxb{zoom:1.9}
 .chal-box{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px}
 .chal-box h3{margin:0;font-size:16px;font-weight:600}
 .rv-stat{margin:6px 0 0;font-size:14px;font-weight:600;min-height:20px;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}.rv-stat.on{opacity:1;transform:none}
+.season{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:22px;margin-top:14px}.season-h{display:flex;gap:12px;align-items:flex-start}.season-ic{font-size:28px;line-height:1}
+.season-h b{display:block;font-size:16px}.season-h small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.4}
+.season-row{display:flex;align-items:center;gap:12px}.season-row .rk{min-width:34px;font-family:Sora,sans-serif;font-weight:700;font-size:18px;text-align:center}.season-row .nm{font-weight:600}.season-row small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.trophies{display:flex;gap:8px;flex-wrap:wrap}.trophy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);font-size:26px;min-width:84px}.trophy b{font-size:12px}.trophy small{font-size:11px;color:var(--muted)}
 .songs-h{display:flex;align-items:center;gap:12px;justify-content:space-between;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:0}
 .songs-h b{display:block;font-size:16px;font-weight:600}.songs-h small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.songs-h svg{transition:transform .25s;flex:none}
 .songs.open .songs-h svg{transform:rotate(180deg)}.songs-l{display:none;flex-direction:column;gap:8px;margin-top:4px}.songs.open .songs-l{display:flex}
@@ -478,7 +482,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Família · v85</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Temporadas · v86</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -2229,7 +2233,16 @@ function xpPanel(r){const box=$('res-xp');if(!r){box.style.display='none';return
 function xpProfileHtml(){const x=store.get('xp',0),L=xpLevel(x),cur=store.get('accent','Lima');
   return `<div class="glass xp-card"><div class="xp-top"><span class="xp-lv">${L.l}</span><span style="flex:1"><b>Nível ${L.l} · ${esc(xpTitle(L.l))}</b><small>${L.cur} / ${L.need} XP para o nível ${L.l+1}</small></span></div><div class="xp-tr"><i style="width:${L.cur/L.need*100}%"></i></div>
    <span class="label" style="margin-top:6px">Cores da app</span><div class="acc-grid">${ACCENTS.map(a=>{const ok=L.l>=a.lv;return `<button class="acc${a.n===cur&&ok?' on':''}" data-acc="${esc(a.n)}" ${ok?'':'disabled'} aria-label="${esc(a.n)}"><i style="background:linear-gradient(135deg,${a.a},${a.b})"></i><span>${ok?esc(a.n):'Nível '+a.lv}</span></button>`}).join('')}</div>
-   <p class="muted" style="margin:0;font-size:12px">As cores aplicam-se no tema escuro, fora dos temas de Natal.</p></div>`}
+   <p class="muted" style="margin:0;font-size:12px">As cores aplicam-se no tema escuro, fora dos temas de Natal.</p></div><div id="prof-season"></div>`}
+// ---------- monthly seasons: the top 3 of each category win a trophy at the end of the month ----------
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mesDe=d=>{const [y,m]=String(d).split('-').map(Number);return MESES[m-1]+' '+y};
+async function seasonLoad(){const box=$('prof-season');if(!box)return;let r=null;try{r=await rpc('forty_season',{p_token:hofToken()})}catch(e){}
+  if(!r||!r.ok)return;const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Lisbon'}));const end=new Date(now.getFullYear(),now.getMonth()+1,1);const dl=Math.ceil((end-now)/864e5);
+  const cup=['🥇','🥈','🥉'];store.set('trophies',r.trophies.length);
+  box.innerHTML=`<div class="glass season"><div class="season-h"><span class="season-ic" aria-hidden="true">🏆</span><span><b>Temporada de ${esc(mesDe(r.month))}</b><small>Acaba daqui a ${dl} ${dl===1?'dia':'dias'}. Os 3 primeiros de cada categoria ganham um troféu.</small></span></div>
+   ${r.cur.length?r.cur.map(c=>`<div class="season-row"><span class="rk">${c.rank<=3?cup[c.rank-1]:c.rank+'º'}</span><span class="nm">${esc(hofName(c.category))}<small>${fmt(c.score)} pts · ${c.n} ${c.n==1?'jogador':'jogadores'}${c.rank>1&&c.leader?' · lidera '+esc(c.leader):''}</small></span></div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">Ainda não entraste na temporada. Joga a solo e guarda o teu recorde na tabela de recordes de uma categoria.</p>'}
+   ${r.trophies.length?`<span class="label" style="margin-top:4px">Os teus troféus</span><div class="trophies">${r.trophies.map(t=>`<span class="trophy" title="${esc(hofName(t.category))}">${cup[t.rank-1]}<b>${esc(hofName(t.category))}</b><small>${esc(mesDe(t.month))}</small></span>`).join('')}</div>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b||b.disabled)return;store.set('accent',b.dataset.acc);applyAccent();vibrate(10);
   document.querySelectorAll('[data-acc]').forEach(x=>x.classList.toggle('on',x===b))});
 applyAccent();
@@ -2439,7 +2452,7 @@ function renderProf(){const pr=profGet(),B=$('prof-body');
    <span class="label">Por categoria</span><div class="glass pf-bars" style="border-radius:22px">${profBars(pr.cat,Object.keys(pr.cat),catName)}</div>
    ${g.length?`<span class="label">Os teus últimos ${g.length} jogos</span><div class="glass pf-spark" style="border-radius:22px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Pontuação dos últimos jogos"><defs><linearGradient id="pfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${g.length>1?`<path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#pfg)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`:''}<circle cx="${pts[best][0]}" cy="${pts[best][1]}" r="4" fill="var(--accent)"/></svg><p class="muted" style="margin:8px 0 0;font-size:13px">Melhor: <b style="color:var(--text)">${fmt(g[best].s)}</b> pontos em ${esc(catName(g[best].c))}</p></div>`:''}
   </div>`}
-$('go-prof').onclick=()=>{vibrate(10);renderProf();show('prof')};
+$('go-prof').onclick=()=>{vibrate(10);renderProf();show('prof');seasonLoad()};
 $('go-medals').onclick=()=>{vibrate(10);renderMedals();show('medals')};
 $('res-again').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}if(S.mode==='room'){leaveRoom();openRoomMenu();return}openLevels()};
 $('res-home').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}if(S.mode==='room')leaveRoom();renderHome();show('home')};
