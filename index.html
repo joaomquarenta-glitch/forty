@@ -227,6 +227,13 @@ p{margin:0}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .field{display:flex;flex-direction:column;gap:7px;position:relative}
 .field label{font-size:13px;font-weight:500;color:var(--muted)}
+#mic{display:none;height:56px;border-radius:18px;gap:10px;font-weight:600;font-size:16px;position:relative;overflow:hidden}
+#mic.has{display:flex}
+#mic svg{flex:none}
+#mic.on{background:linear-gradient(120deg,#FF5C8A,#FF8A4D);color:#fff;border-color:transparent}
+#mic.on::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.35),transparent 60%);animation:micPulse 1.1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{transform:scale(.6);opacity:.2}50%{transform:scale(1.4);opacity:.7}}
+#mic-said{font-size:13px;color:var(--muted);text-align:center;min-height:0;margin:-4px 0 0}
 .input{height:54px;border-radius:16px;border:1px solid var(--edge);background:var(--glass);padding:0 16px;font-size:17px;font-weight:500;width:100%;outline:none;transition:border-color .2s,background .2s}
 .input::placeholder{color:var(--faint)}
 .input:focus{border-color:var(--accent);background:var(--glass2)}
@@ -384,7 +391,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Modo TV · v66</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Voz · v67</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -440,6 +447,8 @@ p{margin:0}
 
   <form id="answer" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
     <p id="answering" style="display:none;font-weight:600;text-align:center"></p>
+    <button type="button" class="btn outline" id="mic" aria-label="Responder por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span id="mic-lbl">Dizer a resposta</span></button>
+    <p id="mic-said" style="display:none"></p>
     <div class="field" id="lyric-field" style="display:none">
       <label for="a-lyric">Como continua a letra?</label>
       <input class="input" id="a-lyric" name="f-l-x" placeholder="Escreve a frase seguinte" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -1502,7 +1511,7 @@ function startRound(){
 }
 // the answer fields only open once the excerpt has finished playing
 function setAnswerEnabled(on){
-  ['a-title','a-artist','a-lyric','a-submit'].forEach(id=>{const el=$(id);if(el)el.disabled=!on});
+  ['a-title','a-artist','a-lyric','a-submit','mic'].forEach(id=>{const el=$(id);if(el)el.disabled=!on});if(!on){micStop();$('mic-said').style.display='none'}
   $('a-title').placeholder=on?'Nome da música':'Espera que a música acabe…';
 }
 function updateHeader(){
@@ -1547,6 +1556,41 @@ function afterListen(){
   if(S.mode==='party'&&S.answerer<0){$('buzz-zone').style.display='flex'}
   else $(S.current&&S.current._line?'a-lyric':'a-title').focus({preventScroll:true});
 }
+// ---------- answer by voice (Web Speech API; phone's own speech recognition) ----------
+const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+if(SpeechRec)$('mic').classList.add('has');
+function micStop(){micOn=false;$('mic').classList.remove('on');$('mic-lbl').textContent='Dizer a resposta';try{rec&&rec.abort()}catch(e){}}
+const JOIN=/^(de|da|do|das|dos|by|por|e|dos|from|-)$/;
+function splitSpoken(txt,t){
+  const w=txt.trim().split(/\s+/).filter(Boolean);if(!w.length)return null;
+  const okT=x=>t&&(similar(x,t.title_short||t.title)||similar(x,t.title));
+  const okA=x=>t&&(t._orig?origMatch(x,t._orig):artistMatch(x,t));
+  let best={sc:-1,ti:txt,ar:''};
+  for(let i=0;i<=w.length;i++){
+    let L=w.slice(0,i),Rr=w.slice(i);
+    if(Rr.length&&JOIN.test(Rr[0].toLowerCase()))Rr=Rr.slice(1);
+    if(L.length&&JOIN.test(L[L.length-1].toLowerCase()))L=L.slice(0,-1);
+    const a=L.join(' '),b=Rr.join(' ');
+    for(const [ti,ar] of [[a,b],[b,a]]){const sc=(ti&&okT(ti)?2:0)+(ar&&okA(ar)?2:0)+(ti&&ar?.1:0);if(sc>best.sc)best={sc,ti,ar}}
+  }
+  if(best.sc<1){const m=txt.match(/^(.*?)\s+(?:de|do|da|dos|das|by)\s+(.+)$/i);if(m)best={sc:0,ti:m[1],ar:m[2]};else best={sc:0,ti:txt,ar:''}}
+  return best}
+$('mic').onclick=()=>{
+  if(!SpeechRec)return;if(micOn){micStop();return}
+  try{rec=new SpeechRec()}catch(e){toast('O teu browser não deixa usar o microfone');return}
+  rec.lang='pt-PT';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+  micOn=true;$('mic').classList.add('on');$('mic-lbl').textContent='A ouvir… diz título e artista';vibrate(12);
+  const said=$('mic-said');said.style.display='block';said.textContent='Ex.: “Last Christmas dos Wham!”';
+  rec.onresult=e=>{const r=e.results[e.results.length-1];said.textContent='“'+r[0].transcript+'”';
+    if(!r.isFinal)return;
+    let best=null;for(let k=0;k<r.length;k++){const b=splitSpoken(r[k].transcript,S.current);if(b&&(!best||b.sc>best.sc))best={...b,raw:r[k].transcript}}
+    if(!best)return;said.textContent='Ouvi: “'+best.raw+'”';
+    $('a-title').value=best.ti;$('a-artist').value=best.ar;closeSugg();vibrate([10,40,10]);
+    if(best.ti&&best.ar){$('a-submit').focus({preventScroll:true})}else $(best.ti?'a-artist':'a-title').focus({preventScroll:true})};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Dá autorização ao microfone nas definições do browser');else if(e.error==='no-speech')toast('Não ouvi nada. Tenta outra vez');micStop()};
+  rec.onend=()=>{micOn=false;$('mic').classList.remove('on');$('mic-lbl').textContent='Dizer outra vez'};
+  try{rec.start()}catch(e){micStop()}
+};
 $('play').onclick=playSnippet;
 // ---------- answer clock: 30 s after the excerpt ends ----------
 const ANSWER_SECS=30;let clockRAF=0,clockEnd=0,clockLast=-1;
