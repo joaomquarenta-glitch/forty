@@ -135,6 +135,18 @@ body.tvmode .rxb{zoom:1.9}
 .chal-score b{font-size:56px;font-weight:700;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
 .chal-box{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px}
 .chal-box h3{margin:0;font-size:16px;font-weight:600}
+.tor-list,.tor-table{display:flex;flex-direction:column;gap:8px}
+.tor-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;text-align:left;color:var(--text);font:inherit;cursor:pointer;border:1px solid var(--edge)}
+.tor-card b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tor-card small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tor-rk{min-width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
+.tor-row .tor-rk{background:none;color:var(--text);font-size:18px;min-width:32px;height:auto}
+.tor-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px}.tor-row .nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tor-row .sc{font-family:Sora,sans-serif;font-weight:700}
+.tor-row.me{outline:2px solid var(--accent);outline-offset:-2px}.tor-row small{color:var(--muted);font-weight:500}
+.tor-empty{padding:18px;border-radius:20px;color:var(--muted)}
+.tor-head{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.tor-code{font-family:'Press Start 2P',monospace;font-size:14px;letter-spacing:.2em;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);color:var(--accent)}
+.tor-leave{color:var(--muted);font-size:14px}
+.tor-mini{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:var(--text);font:inherit;cursor:pointer;text-align:left}.tor-mini span{color:var(--muted);white-space:nowrap}
 .chal-row{display:flex;align-items:center;gap:10px;font-size:15px}
 .chal-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chal-row.me{font-weight:700;color:var(--accent)}
@@ -451,12 +463,13 @@ p{margin:0}
   </div>
   <button class="btn arcade-btn" id="go-hof"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg><span>Recordes</span></button>
   <div style="display:flex;gap:10px"><button class="btn outline" id="go-prof" style="flex:1"><span aria-hidden="true" style="font-size:20px">📊</span>Perfil <span class="muted" id="prof-lv" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><button class="btn outline" id="go-medals" style="flex:1.25"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
+  <button class="btn outline" id="go-tor"><span aria-hidden="true" style="font-size:20px">🏆</span>Torneio entre amigos <span class="muted" id="tor-lbl" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button>
   <div class="stats" style="margin-top:auto">
     <div class="glass stat"><span>Melhor pontuação</span><b id="best-score">0</b></div>
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Partilhar imagem · v77</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Torneios · v78</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -584,6 +597,7 @@ p{margin:0}
   <div class="stats" id="res-stats"></div>
   <button class="btn ghost" id="res-img" style="gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>Partilhar imagem</span></button>
   <div class="cab mini" id="res-hof" style="display:none"></div>
+  <div class="glass chal-box" id="res-tor" style="display:none"></div>
   <div class="glass chal-box" id="res-chal" style="display:none"></div>
   <div class="row" style="margin-top:auto">
     <button class="btn ghost" id="res-home">Início</button>
@@ -604,6 +618,12 @@ p{margin:0}
   <div class="topbar"><button class="icon-btn back" data-to="home" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span style="width:44px"></span></div>
   <h2 style="font-size:30px;font-weight:600;margin:0">O teu perfil musical</h2>
   <div id="prof-body"></div>
+</section>
+
+<!-- TOURNAMENTS -->
+<section class="screen" id="s-tor">
+  <div class="topbar"><button class="icon-btn" id="tor-back" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="label">Torneio entre amigos</span><span style="width:44px"></span></div>
+  <div id="tor-body" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
 
 <!-- CHALLENGE -->
@@ -2009,7 +2029,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classLis
 
 // ---------- results ----------
 function results(){
-  store.set('save',null);$('res-xp').style.display='none';const ot=$('res-teams');if(ot)ot.remove();
+  store.set('save',null);$('res-xp').style.display='none';$('res-tor').style.display='none';const ot=$('res-teams');if(ot)ot.remove();
   const ranked=[...S.scores].sort((a,b)=>b.score-a.score);
   if(S.mode==='solo'){
     const p=S.scores[0];const best=store.get('best',0);const rec=p.score>best;
@@ -2021,7 +2041,7 @@ function results(){
     countUp($('res-big'),p.score,'');if(!p.score)$('res-big').textContent='0';
     $('leaderboard').innerHTML='';
     $('res-stats').innerHTML=`<div class="glass stat"><span>Acertos</span><b>${p.hits} / ${S.totalRounds}</b></div><div class="glass stat"><span>Maior sequência</span><b>${p.best}</b></div>`;
-    show('results');offerHof(p);chOfferAfterGame();medalsGame(p,false);if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
+    show('results');offerHof(p);chOfferAfterGame();medalsGame(p,false);torAfterGame(p);if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
   }else{
     $('res-sub').textContent=(S.mode==='room'?'Sala '+R.code:'Modo festa')+' · '+lvl().name+' · '+S.totalRounds+' rondas';
     $('res-title').textContent=ranked[0].score>0?ranked[0].name+' ganhou!':'Ninguém pontuou!';
@@ -2035,7 +2055,7 @@ function results(){
     let won=S.scores.length>1&&ranked[0]===S.scores[S.me]&&ranked[0].score>0;
     if(S.mode==='room'&&R.teams&&S.scores[S.me]){const t=teamTot(S.scores);const w=t[0].s===t[1].s?-1:t[0].s>t[1].s?0:1;
       $('res-title').textContent=w<0?'Empate entre equipas!':'Equipa '+TEAM_N[w]+' ganhou!';$('res-stats').insertAdjacentHTML('beforebegin','<div id="res-teams">'+teamBar(S.scores)+'</div>');won=w>=0&&teamOf(S.scores[S.me])===w}
-    show('results');if(S.mode==='room'&&S.scores[S.me]){offerHof(S.scores[S.me]);medalsGame(S.scores[S.me],won)}if(ranked[0].score>0)setTimeout(()=>confetti(240,innerWidth/2,innerHeight*.3),500);
+    show('results');if(S.mode==='room'&&S.scores[S.me]){offerHof(S.scores[S.me]);medalsGame(S.scores[S.me],won);torAfterGame(S.scores[S.me])}if(ranked[0].score>0)setTimeout(()=>confetti(240,innerWidth/2,innerHeight*.3),500);
   }
 }
 // ---------- challenge a friend by link ----------
@@ -2256,6 +2276,58 @@ async function shareImage(btn){
   const a=document.createElement('a');a.href=URL.createObjectURL(res.blob);a.download='forty-resultado.png';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Imagem guardada nas transferências')}
 $('res-img').onclick=()=>shareImage($('res-img'));
+// ---------- tournaments between friends (weekly, sum of the 5 best games) ----------
+const TOR_ERR={nome:'O teu nome tem de ter 2 a 12 letras ou números.',grupo:'O nome do torneio tem de ter 2 a 24 letras.',muitos:'Já criaste muitos torneios hoje. Tenta amanhã.',limite:'Já estás em 8 torneios. Sai de um para entrar noutro.',codigo:'Não encontrei esse torneio. Confirma o código.',cheio:'Este torneio já tem 30 jogadores.',nome_usado:'Já há alguém com esse nome neste torneio. Escolhe outro.'};
+const torErr=r=>toast(TOR_ERR[r&&r.error]||'Não consegui ligar ao servidor. Tenta outra vez.');
+const torLink=c=>location.origin+location.pathname+'?torneio='+c;
+function torDaysLeft(){const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Lisbon'}));const d=(8-now.getDay())%7||7;return d}
+function torBack(){$('tor-back').onclick=()=>{vibrate(10);show('home')}}
+async function openTor(){show('tor');torBack();const B=$('tor-body');B.innerHTML='<p class="muted">A carregar…</p>';
+  let r=null;try{r=await rpc('forty_group_mine',{p_token:hofToken()})}catch(e){}
+  if(!r||!r.ok){B.innerHTML='<p class="muted">Não consegui ligar ao servidor. Verifica a internet e tenta outra vez.</p>';return}
+  store.set('torN',r.groups.length);torHomeLbl();
+  const dl=torDaysLeft();
+  B.innerHTML=`<p class="muted" style="margin:0">Joga com o teu grupo de amigos durante a semana. Conta a soma dos teus <b>5 melhores jogos</b> (a solo ou nas salas). A tabela recomeça à segunda-feira. Faltam <b>${dl} ${dl===1?'dia':'dias'}</b>.</p>
+   <div class="tor-list">${r.groups.map(g=>`<button class="glass tor-card" data-tor="${esc(g.code)}"><span class="tor-rk">${g.pts>0?g.rank+'º':'–'}</span><span style="flex:1;min-width:0"><b>${esc(g.name)}</b><small>${g.n} ${g.n==1?'jogador':'jogadores'} · ${g.pts>0?fmt(g.pts)+' pontos':'ainda não jogaste esta semana'}${g.leader?' · lidera '+esc(g.leader):''}</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')||'<div class="glass tor-empty">Ainda não estás em nenhum torneio. Cria um e envia o link aos teus amigos.</div>'}</div>
+   <button class="btn primary" id="tor-new">Criar torneio</button><button class="btn ghost" id="tor-join">Entrar com código</button>`;
+  B.querySelectorAll('[data-tor]').forEach(b=>b.onclick=()=>{vibrate(10);openTorGroup(b.dataset.tor)});
+  $('tor-new').onclick=()=>torForm('new');$('tor-join').onclick=()=>torForm('join')}
+function torForm(kind,code){const B=$('tor-body');const n=chName();
+  B.innerHTML=`<div class="glass chal-box"><h3>${kind==='new'?'Criar um torneio':'Entrar num torneio'}</h3>
+   ${kind==='new'?'<label class="label" for="tor-g">Nome do torneio</label><input class="input" id="tor-g" maxlength="24" placeholder="Ex.: Amigos do Porto">':code?'':'<label class="label" for="tor-c">Código do torneio</label><input class="input" id="tor-c" maxlength="5" placeholder="Ex.: K7M2Q" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em">'}
+   <label class="label" for="tor-n">O teu nome</label><input class="input" id="tor-n" maxlength="12" placeholder="O teu nome" value="${esc(n)}" autocomplete="nickname">
+   <button class="btn primary" id="tor-ok">${kind==='new'?'Criar':'Entrar'}</button><button class="btn ghost" id="tor-cancel">Cancelar</button></div>`;
+  const f=$(kind==='new'?'tor-g':code?'tor-n':'tor-c');if(f)f.focus();
+  $('tor-cancel').onclick=()=>code?openTorGroup(code):openTor();
+  $('tor-ok').onclick=async()=>{const nm=$('tor-n').value.trim().replace(/\s+/g,' ');if(nm.length<2){toast(TOR_ERR.nome);return}
+    const btn=$('tor-ok');btn.disabled=true;let r=null;
+    try{r=kind==='new'?await rpc('forty_group_create',{p_token:hofToken(),p_group:$('tor-g').value,p_player:nm}):await rpc('forty_group_join',{p_code:(code||$('tor-c').value).trim().toUpperCase(),p_token:hofToken(),p_player:nm})}catch(e){}
+    btn.disabled=false;if(!r||!r.ok){torErr(r);return}
+    store.set('hofName',nm);store.set('torN',(store.get('torN',0)||0)+1);vibrate([20,30,40]);confetti(80,innerWidth/2,innerHeight*.4);
+    toast(kind==='new'?'Torneio criado! Envia o link aos teus amigos':'Entraste no torneio!');openTorGroup(r.code)}}
+async function openTorGroup(code){show('tor');torBack();$('tor-back').onclick=()=>{vibrate(10);openTor()};const B=$('tor-body');B.innerHTML='<p class="muted">A carregar…</p>';
+  let r=null;try{r=await rpc('forty_group_get',{p_code:code,p_token:hofToken()})}catch(e){}
+  if(!r||!r.ok){B.innerHTML=`<p class="muted">${r&&r.error==='codigo'?TOR_ERR.codigo:'Não consegui ligar ao servidor. Tenta outra vez.'}</p>`;return}
+  const dl=torDaysLeft(),medal=['🥇','🥈','🥉'];
+  B.innerHTML=`<div class="tor-head"><h2 style="font-size:30px;font-weight:600;margin:0">${esc(r.name)}</h2><span class="tor-code">${esc(r.code)}</span></div>
+   <p class="muted" style="margin:0">Soma dos 5 melhores jogos de cada um, desde segunda-feira. Faltam <b>${dl} ${dl===1?'dia':'dias'}</b> para acabar a semana.</p>
+   <div class="tor-table">${r.players.map((p,i)=>`<div class="glass tor-row${p.me?' me':''}"><span class="tor-rk">${p.pts>0?(medal[i]||(i+1)+'º'):'–'}</span><span class="nm">${esc(p.name)}${p.me?' <small>(tu)</small>':''}</span><span class="muted" style="font-size:13px">${p.games} ${p.games==1?'jogo':'jogos'}</span><span class="sc">${fmt(p.pts)}</span></div>`).join('')}</div>
+   ${r.last.length?`<div class="glass chal-box"><h3>Semana passada</h3><p style="margin:0">${r.last.map((p,i)=>medal[i]+' '+esc(p.name)+' · '+fmt(p.pts)).join('<br>')}</p></div>`:''}
+   ${r.member?`<button class="btn primary" id="tor-play">Jogar agora</button><button class="btn ghost" id="tor-share">Convidar amigos</button><button class="btn ghost tor-leave" id="tor-leave">Sair do torneio</button>`:`<button class="btn primary" id="tor-in">Entrar neste torneio</button>`}`;
+  if(!r.member){$('tor-in').onclick=()=>torForm('join',r.code);return}
+  $('tor-play').onclick=()=>{vibrate(10);openLevels()};
+  $('tor-share').onclick=async()=>{const url=torLink(r.code),text='Entra no meu torneio "'+r.name+'" no FORTY! Código '+r.code+'.';
+    try{if(navigator.share){await navigator.share({title:'FORTY',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado. Cola-o no WhatsApp')}catch(e){toast(url)}};
+  $('tor-leave').onclick=async()=>{if(!confirm('Sair do torneio "'+r.name+'"?'))return;try{await rpc('forty_group_leave',{p_code:r.code,p_token:hofToken()})}catch(e){}
+    store.set('torN',Math.max(0,(store.get('torN',1)||1)-1));toast('Saíste do torneio');openTor()}}
+function torHomeLbl(){const n=store.get('torN',0)||0;const l=$('tor-lbl');if(l)l.textContent=n?n+(n===1?' ativo':' ativos'):''}
+async function torAfterGame(p){const box=$('res-tor');box.style.display='none';if(!p||!(store.get('torN',0)>0)||S.mode==='party')return;
+  let r=null;try{r=await rpc('forty_group_submit',{p_token:hofToken(),p_score:Math.round(p.score),p_hits:p.hits})}catch(e){}
+  if(!r||!r.ok||!r.groups.length)return;store.set('torN',r.groups.length);
+  box.innerHTML=`<h3>🏆 Torneios desta semana</h3>${r.groups.map(g=>`<button class="tor-mini" data-tor="${esc(g.code)}"><b>${esc(g.name)}</b><span>${g.pts>0?g.rank+'º lugar · '+fmt(g.pts)+' pts':'–'}</span></button>`).join('')}`;
+  box.style.display='flex';box.querySelectorAll('[data-tor]').forEach(b=>b.onclick=()=>{vibrate(10);openTorGroup(b.dataset.tor)})}
+$('go-tor').onclick=()=>{vibrate(10);openTor()};torHomeLbl();
 // ---------- musical profile (kept on this device) ----------
 const profGet=()=>store.get('prof',null)||{dec:{},cat:{},fast:null,games:[],n:0,h:0};
 function profRound(p,r){if(!p||!S.played)return;const t=S.current;if(!t)return;const pr=profGet();const ok=!!(r.tOk||r.aOk);
@@ -2291,6 +2363,7 @@ $('res-home').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceS
 renderHome();moodFor('home');
 try{const d=new URLSearchParams(location.search).get('desafio');if(d&&/^[A-Za-z0-9]{6}$/.test(d))openChallenge(d.toUpperCase())}catch(e){}
 try{const q=new URLSearchParams(location.search).get('tv');if(q&&/^[A-Za-z]{4}$/.test(q))openTvJoin(q.toUpperCase())}catch(e){}
+try{const q=new URLSearchParams(location.search).get('torneio');if(q&&/^[A-Za-z0-9]{5}$/.test(q))openTorGroup(q.toUpperCase())}catch(e){}
 try{const q=new URLSearchParams(location.search).get('sala');if(q&&/^[A-Za-z]{4}$/.test(q))openRoomMenu(q.toUpperCase())}catch(e){}
 // ---------- update: compare with the version online and reload if there is a newer one ----------
 async function checkUpdate(manual){
