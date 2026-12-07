@@ -228,6 +228,21 @@ p{margin:0}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .field{display:flex;flex-direction:column;gap:7px;position:relative}
 .field label{font-size:13px;font-weight:500;color:var(--muted)}
+.hints{display:flex;gap:10px}
+.hbtn{flex:1;display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;border:1px solid var(--edge);background:var(--glass);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:transform .2s,background .3s,border-color .3s}
+.hbtn.has{display:flex}
+.hbtn.mini{flex:0 0 auto;gap:6px;padding:10px 14px}.hbtn.mini small{display:none}.hbtn.mini b{font-size:18px}
+.hbtn:active{transform:scale(.97)}
+.hbtn b{display:block;font-size:15px}
+.hbtn small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.hbtn .jk{font-size:30px;line-height:1;flex:none}
+.hbtn.on{background:linear-gradient(120deg,rgba(255,224,59,.35),rgba(255,138,0,.28));border-color:rgba(255,224,59,.8)}
+.hbtn.on .jk{animation:jkSpin .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes jkSpin{0%{transform:rotateY(0) scale(.6)}100%{transform:rotateY(360deg) scale(1)}}
+.hc{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:none;position:relative;background:var(--glass2);display:grid;place-items:center;font-size:30px}
+.hc img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;opacity:0;transition:filter .6s,opacity .4s}
+.hc.on img{opacity:1}
+.hc.on i{display:none}
 #mic{display:none;height:56px;border-radius:18px;gap:10px;font-weight:600;font-size:16px;position:relative;overflow:hidden}
 #mic.has{display:flex}
 #mic svg{flex:none}
@@ -392,7 +407,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Sala instantânea · v69</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Joker e pistas · v70</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -446,6 +461,10 @@ p{margin:0}
     <div class="buzz" id="buzz"></div>
   </div>
 
+  <div class="hints">
+    <button type="button" class="hbtn" id="joker"><span class="jk" aria-hidden="true">🃏</span><span><b id="joker-t">Jogar o joker</b><small id="joker-sub">Dobra os pontos desta música. Só tens 1 por jogo.</small></span></button>
+    <button type="button" class="hbtn" id="hint"><span class="hc" id="hint-c"><img id="hint-img" alt=""><i aria-hidden="true">🖼️</i></span><span><b id="hint-t">Pista: a capa</b><small id="hint-sub">Mostra a capa desfocada. Custa 25% dos pontos.</small></span></button>
+  </div>
   <form id="answer" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
     <p id="answering" style="display:none;font-weight:600;text-align:center"></p>
     <button type="button" class="btn outline" id="mic" aria-label="Responder por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span id="mic-lbl">Dizer a resposta</span></button>
@@ -1281,7 +1300,7 @@ async function createRoom(){
   }catch(e){$('loading-msg').textContent='Sem ligação. Não consegui criar a sala.';$('loading-back').style.display='flex'}
 }
 function enterRoom(code){
-  Object.assign(R,{code,host:false,round:-1,revealed:-1,answered:-1,done:false});
+  Object.assign(R,{code,host:false,round:-1,revealed:-1,answered:-1,done:false,joker:false});
   S.mode='room';S.lastResult=null;
   try{history.replaceState(null,'',location.pathname+'?sala='+code)}catch(e){}
   $('lobby-code').textContent=code;$('lobby-players').innerHTML='';$('lobby-wait').textContent='A ligar…';$('lobby-start').style.display='none';
@@ -1517,7 +1536,7 @@ $('pause').onclick=()=>{stopAudio();saveGame(S.i);renderHome();show('home');toas
 // ---------- round ----------
 function startRound(){
   stopAudio();stopClock();
-  const t=S.tracks[S.i];S.current=t;S.secs=lvl().secs;S.extra=false;S.played=false;S.locked=[];S.answerer=S.mode==='solo'?0:-1;S.listenEnd=0;
+  const t=S.tracks[S.i];S.current=t;S.secs=lvl().secs;S.extra=false;S.played=false;S.joker=false;S.hints=0;S.locked=[];S.answerer=S.mode==='solo'?0:-1;S.listenEnd=0;
   audio.src=t.preview;audio.load();preload(t);if(singFirst(t)&&t._start==null)findChorus(t);analyze(t);beatPrev=-1;
   const L=lvl();G.color=hex(L.color);G.progress=0;G.progressTarget=0;
   $('r-num').textContent=(S.i+1)+' / '+S.totalRounds;
@@ -1533,7 +1552,7 @@ function startRound(){
   if(S.mode==='party'){$('answer').style.display='none';$('buzz-zone').style.display='none';renderBuzz()}
   else{$('answer').style.display='flex';$('answering').style.display='none'}
   $('pause').style.display=S.mode==='room'||S.challenge?'none':'';$('room-wait').style.display='none';
-  saveGame(S.i);
+  saveGame(S.i);hintUI();
   show('round');
   if(lyr)afterListen();
 }
@@ -1606,10 +1625,25 @@ async function findChorus(t){
 }
 function stopAudio(){clearTimeout(stopTimer);cancelAnimationFrame(progRAF);G.playing=false;try{audio.pause()}catch(e){}}
 function afterListen(){
-  if(S.played)return;S.played=true;setAnswerEnabled(true);startClock();
+  if(S.played)return;S.played=true;setAnswerEnabled(true);startClock();hintUI();
   if(S.mode==='party'&&S.answerer<0){$('buzz-zone').style.display='flex'}
   else $(S.current&&S.current._line?'a-lyric':'a-title').focus({preventScroll:true});
 }
+// ---------- joker (1 per game, before listening: doubles this song) and album-cover hint (each step costs 25%) ----------
+const HINT_BLUR=[22,11,4];
+function jokerLeft(){if(S.mode==='room')return !R.joker;if(S.mode==='party')return false;return !(S.scores[0]&&S.scores[0].joker)}
+function hintUI(){const t=S.current;if(!t)return;
+  const jk=$('joker');jk.classList.toggle('has',S.mode!=='party'&&!t._line&&(S.joker||(!S.played&&jokerLeft())));jk.classList.toggle('on',!!S.joker);jk.classList.toggle('mini',!!S.joker&&S.played);
+  $('joker-t').textContent=S.joker?(S.played?'×2':'Joker ativo'):'Jogar o joker';$('joker-sub').textContent=S.joker?'Esta música vale o dobro!':'Dobra os pontos desta música. Só tens 1 por jogo.';
+  const src=t.album&&t.album.cover_xl;const can=S.played&&!t._line&&!t._orig&&!!src&&S.mode!=='party';
+  const h=$('hint');h.classList.toggle('has',can);h.disabled=S.hints>=HINT_BLUR.length;
+  $('hint-t').textContent=S.hints?(S.hints>=HINT_BLUR.length?'Capa no máximo':'Mais nítida'):'Pista: a capa';
+  $('hint-sub').textContent=S.hints>=HINT_BLUR.length?'Pistas: −'+(25*S.hints)+'% dos pontos':S.hints?'Já −'+(25*S.hints)+'%. Cada toque: −25%':'Mostra a capa desfocada. Custa 25% dos pontos.';
+  $('hint-c').classList.toggle('on',S.hints>0);if(S.hints)$('hint-img').style.filter='blur('+HINT_BLUR[S.hints-1]+'px) saturate(1.2)'}
+$('joker').onclick=()=>{if(S.joker||S.played||!jokerLeft())return;S.joker=true;if(S.mode==='room')R.joker=true;else S.scores[0].joker=true;vibrate([20,30,40]);confetti(40,innerWidth/2,innerHeight*.55);hintUI()};
+$('hint').onclick=()=>{const t=S.current;if(!t||!S.played||S.hints>=HINT_BLUR.length)return;
+  if(!S.hints){const i=$('hint-img');i.src=hiRes(t.album.cover_xl,500)||t.album.cover_xl}
+  S.hints++;vibrate(10);hintUI()};
 // ---------- answer by voice (Web Speech API; phone's own speech recognition) ----------
 const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
 if(SpeechRec)$('mic').classList.add('has');
@@ -1748,6 +1782,9 @@ function evaluate(gaveUp){
   const parts={title:tOk?L.title:0,artist:aOk?L.artist:0,bonus:tOk&&aOk?L.both-L.title-L.artist:0,lyric:lOk?L.title:0};
   const calc=[];let pts=base;
   if(pts&&S.extra){pts/=2;calc.push('metade por +1 s')}
+  if(pts&&S.hints){pts*=1-.25*S.hints;calc.push('pista −'+(25*S.hints)+'%')}
+  if(pts&&S.joker){pts*=2;calc.push('joker x2')}
+  pts=Math.round(pts);
   const fast=pts&&S.listenEnd&&performance.now()-S.listenEnd<5000?100:0;
   const p=who>=0?S.scores[who]:null;
   if(p){
