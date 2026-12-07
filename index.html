@@ -477,7 +477,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Favoritas · v82</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Treino · v83</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -608,6 +608,7 @@ p{margin:0}
   <button class="btn ghost" id="res-img" style="gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>Partilhar imagem</span></button>
   <div class="cab mini" id="res-hof" style="display:none"></div>
   <div class="glass chal-box" id="res-tor" style="display:none"></div>
+  <button class="btn ghost" id="res-train" style="display:none;gap:10px"></button>
   <div class="glass chal-box songs" id="res-songs" style="display:none"></div>
   <div class="glass chal-box" id="res-chal" style="display:none"></div>
   <div class="row" style="margin-top:auto">
@@ -1308,7 +1309,7 @@ async function survMore(){if(S.survBusy)return;S.survBusy=true;
   try{const more=await loadTracks();const have=new Set(S.tracks.map(t=>t.id));more.forEach(t=>{if(t&&!have.has(t.id)){have.add(t.id);S.tracks.push(t)}})}catch(e){}
   S.survBusy=false}
 async function startGame(){
-  show('loading');$('loading-msg').textContent='A escolher músicas…';$('loading-back').style.display='none';
+  S.training=false;show('loading');$('loading-msg').textContent='A escolher músicas…';$('loading-back').style.display='none';
   try{audio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';audio.play().catch(()=>{})}catch(e){}
   try{
     const tracks=await loadTracks();
@@ -1681,7 +1682,7 @@ function renderRoomBoard(){
 // ---------- save & resume ----------
 const slim=t=>({_alias:t._alias,_line:t._line,_next:t._next,_orig:t._orig,id:t.id,title:t.title,title_short:t.title_short,preview:t.preview,_decade:t._decade,artist:{name:t.artist.name,picture_xl:t.artist.picture_xl},album:t.album?{title:t.album.title,cover_xl:t.album.cover_xl}:null});
 function saveGame(next){
-  if(S.mode==='room')return;if(S.survival){store.set('save',null);return}
+  if(S.mode==='room')return;if(S.survival||S.training){store.set('save',null);return}
   if(next>=S.totalRounds){store.set('save',null);return}
   store.set('save',{v:2,ts:Date.now(),mode:S.mode,level:S.level,playlist:S.playlist,genre:S.genre,artistQ:S.artistQ,players:S.players,tracks:S.tracks.map(slim),i:next,totalRounds:S.totalRounds,scores:S.scores});
 }
@@ -2065,17 +2066,18 @@ function results(){
   const ranked=[...S.scores].sort((a,b)=>b.score-a.score);
   if(S.mode==='solo'){
     const p=S.scores[0];let best=store.get('best',0),rec=p.score>best;
+    if(S.training){best=Infinity;rec=false}
     if(S.survival){S.totalRounds=S.i;S.level=S.survLevel0;best=store.get('survBest',0);rec=S.i>best;if(rec)store.set('survBest',S.i)}
-    else if(rec)store.set('best',p.score);store.set('bestStreak',Math.max(store.get('bestStreak',0),p.best));
-    $('res-sub').textContent=S.survival?'Sobrevivência · '+selLabel(S.playlist,S.genre,S.artistQ):lvl().name+' · '+S.totalRounds+' rondas';
-    $('res-title').textContent=S.survival?(rec?'Novo recorde: '+S.i+' músicas!':'Sobreviveste a '+S.i+' músicas'):rec?'Novo recorde!':'Fim do jogo';
+    else if(rec&&!S.training)store.set('best',p.score);store.set('bestStreak',Math.max(store.get('bestStreak',0),p.best));
+    $('res-sub').textContent=S.training?'Treino · só as que tinhas falhado':S.survival?'Sobrevivência · '+selLabel(S.playlist,S.genre,S.artistQ):lvl().name+' · '+S.totalRounds+' rondas';
+    $('res-title').textContent=S.training?(p.hits===S.totalRounds?'Agora acertaste todas!':'Acertaste '+p.hits+' de '+S.totalRounds):S.survival?(rec?'Novo recorde: '+S.i+' músicas!':'Sobreviveste a '+S.i+' músicas'):rec?'Novo recorde!':'Fim do jogo';
     $('podium').style.minHeight='160px';
     $('podium').innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="display" id="res-big" style="font-weight:700;font-size:64px;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent"></span><span class="muted">pontos</span></div>`;
     countUp($('res-big'),p.score,'');if(!p.score)$('res-big').textContent='0';
     $('leaderboard').innerHTML='';
     $('res-stats').innerHTML=`<div class="glass stat"><span>Acertos</span><b>${p.hits} / ${S.totalRounds}</b></div><div class="glass stat"><span>Maior sequência</span><b>${p.best}</b></div>`;
     if(S.survival)$('res-stats').insertAdjacentHTML('beforeend',`<div class="glass stat"><span>Recorde sobrevivência</span><b>${Math.max(S.i,best)} músicas</b></div>`);
-    songsBox();show('results');if(S.survival){$('res-hof').style.display='none';$('res-chal').style.display='none'}else{offerHof(p);chOfferAfterGame()}medalsGame(p,false);torAfterGame(p);if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
+    songsBox();show('results');if(S.survival||S.training){$('res-hof').style.display='none';$('res-chal').style.display='none'}else{offerHof(p);chOfferAfterGame()}if(!S.training){medalsGame(p,false);torAfterGame(p)}if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
   }else{
     $('res-sub').textContent=(S.mode==='room'?'Sala '+R.code:'Modo festa')+' · '+lvl().name+' · '+S.totalRounds+' rondas';
     $('res-title').textContent=ranked[0].score>0?ranked[0].name+' ganhou!':'Ninguém pontuou!';
@@ -2254,7 +2256,14 @@ function songRow(t,mark){const c=hiRes(t.album&&t.album.cover_xl,250)||(t.album&
   return `<div class="song-row">${c?`<img src="${esc(c)}" alt="" loading="lazy">`:'<i class="ph"></i>'}<span class="si"><b>${esc(nm)}</b><small>${mark||''}${esc(t._orig?t._orig+' · versão de '+t.artist.name:t.artist.name)}</small></span>
    <button class="fav-btn" data-fav="${t.id}" aria-label="Favorita" aria-pressed="false">♡</button>
    <span class="lks"><a class="lk dz" href="${dzLink(t)}" target="_blank" rel="noopener" aria-label="Ouvir ${esc(nm)} no Deezer">Deezer</a><a class="lk sp" href="${spLink(t)}" target="_blank" rel="noopener" aria-label="Ouvir ${esc(nm)} no Spotify">Spotify</a></span></div>`}
-function songsBox(){const box=$('res-songs');const list=playedTracks();if(!list.length){box.style.display='none';return}
+// ---------- review the songs you missed ----------
+function trainBtn(){const b=$('res-train');const lg=gotLog();const miss=S.mode==='party'?[]:playedTracks().filter(t=>t.id in lg&&!lg[t.id]&&t.preview);
+  if(!miss.length){b.style.display='none';return}
+  b.innerHTML=`<span aria-hidden="true" style="font-size:20px">🔁</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><b>Treinar as que falhaste</b><small class="muted" style="font-weight:500">${miss.length} ${miss.length===1?'música':'músicas'} · ouve outra vez e tenta de novo</small></span>`;
+  b.style.display='';b.onclick=()=>{vibrate(10);if(S.mode==='room')leaveRoom();if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+    S.mode='solo';S.survival=false;S.training=true;S.tracks=shuffle(miss.slice());S.i=0;S.totalRounds=S.tracks.length;
+    S.scores=[{name:'Tu',color:COLORS[0],score:0,hits:0,streak:0,best:0}];store.set('save',null);startRound()}}
+function songsBox(){trainBtn();const box=$('res-songs');const list=playedTracks();if(!list.length){box.style.display='none';return}
   const lg=gotLog(),mine=S.mode!=='party';
   box.innerHTML=`<button class="songs-h" id="songs-tg" aria-expanded="false"><span><b>🎧 Ouvir as músicas completas</b><small>${list.length} músicas deste jogo · abre no Deezer ou no Spotify</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
    <div class="songs-l" id="songs-l">${list.map(t=>songRow(t,mine&&t.id in lg?(lg[t.id]?'✅ ':'❌ '):'')).join('')}</div>`;
