@@ -75,6 +75,52 @@ body.inroom #rx-btn{display:block}
 #rx-sheet .ph{display:flex;flex-wrap:wrap;gap:8px}
 #rx-sheet .ph button{min-height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--edge);background:var(--glass);color:var(--text);font-weight:500;font-size:14px}
 #rx-sheet button:active{transform:scale(.94)}
+/* ---------- TV mode ---------- */
+#tv{display:none;position:fixed;inset:0;z-index:40;color:var(--text);padding:3.2vh 4vw;flex-direction:column;gap:3vh;overflow:hidden;font-size:2vh}
+body.tvmode #tv{display:flex}
+body.tvmode .app,body.tvmode #xmas,body.tvmode #catban{display:none!important}
+body.tvmode .rxb{zoom:1.9}
+.tv-top{display:flex;align-items:center;gap:2vw}
+.tv-top .lg{font-family:Sora,sans-serif;font-weight:700;letter-spacing:.35em;font-size:3.4vh;display:flex;align-items:center;gap:1vw}
+.tv-top .lg i{width:1.4vh;height:1.4vh;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.tv-top .inf{flex:1;color:var(--muted);font-size:2.4vh}
+.tv-top .cd{font-family:'Press Start 2P',monospace;font-size:2.4vh;color:#FFE03B;letter-spacing:.3em}
+.tv-top button{background:var(--glass);border:1px solid var(--edge);color:var(--muted);border-radius:99px;padding:1vh 1.6vw;font:inherit;font-size:1.8vh;cursor:pointer}
+#tv-main{flex:1;display:flex;min-height:0}
+.tv-col{display:flex;flex-direction:column;gap:2.4vh;min-width:0}
+.tv-h{font-family:Sora,sans-serif;font-weight:600;font-size:7vh;line-height:1.05;letter-spacing:-.02em;margin:0}
+.tv-sub{font-size:3vh;color:var(--muted);margin:0;line-height:1.4}
+.tv-sub b{color:var(--text)}
+.tv-code{font-family:'Press Start 2P',monospace;font-size:12vh;letter-spacing:.25em;color:#FFE03B;text-shadow:0 0 18px #FF8A00,0 0 50px #FF3B3B;line-height:1.2}
+.tv-qr{background:#fff;border-radius:3vh;padding:2.4vh;width:38vh;height:38vh;display:grid;place-items:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.tv-qr svg{width:100%;height:100%}
+.tv-chips{display:flex;flex-wrap:wrap;gap:1.4vh}
+.tv-chip{display:flex;align-items:center;gap:1vh;padding:1.2vh 2.2vh;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-size:2.8vh;font-weight:600;transition:background .3s,transform .3s}
+.tv-chip i{width:1.6vh;height:1.6vh;border-radius:50%}
+.tv-chip.ok{transform:scale(1.06)}
+.tv-chip.ok::after{content:'✓';margin-left:.4vh;color:var(--accent)}
+.tv-eq{display:flex;align-items:flex-end;justify-content:center;gap:1.4vh;height:34vh}
+.tv-eq span{width:4.2vh;border-radius:2vh;background:linear-gradient(to top,var(--accent),var(--accent2));height:12%;transition:height .4s}
+.tv-eq.on span{animation:tvEq 1s ease-in-out infinite alternate}
+@keyframes tvEq{0%{height:14%}100%{height:100%}}
+.tv-bar{height:1.4vh;border-radius:1vh;background:var(--glass2);overflow:hidden}
+.tv-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:1vh}
+.tv-big{font-family:Sora,sans-serif;font-weight:600;font-size:6vh;text-align:center;margin:0}
+.tv-cover{width:52vh;height:52vh;border-radius:3vh;object-fit:cover;box-shadow:0 40px 90px -30px rgba(0,0,0,.7);background:var(--glass2)}
+.tv-tag{align-self:flex-start;padding:.8vh 1.8vh;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:2.2vh;letter-spacing:.06em}
+.tv-lb{display:flex;flex-direction:column;gap:1.2vh;flex:1;min-width:0}
+.tv-row{display:flex;align-items:center;gap:2vh;padding:1.5vh 2.4vh;border-radius:2.2vh;background:var(--glass);border:1px solid var(--edge);font-size:3.2vh}
+.tv-row .rk{font-family:Sora,sans-serif;font-weight:700;width:4vh;color:var(--muted)}
+.tv-row .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-row .pl{color:var(--accent);font-weight:600;font-size:2.6vh;min-width:9vh;text-align:right}
+.tv-row .sc{font-family:Sora,sans-serif;font-weight:700;min-width:12vh;text-align:right}
+.tv-row.first{background:linear-gradient(120deg,rgba(255,224,59,.28),rgba(255,138,0,.18));border-color:rgba(255,224,59,.6)}
+.tv-pod{display:flex;align-items:flex-end;justify-content:center;gap:3vw;flex:1}
+.tv-pod>div{display:flex;flex-direction:column;align-items:center;gap:1.4vh;width:22vw}
+.tv-pod .blk{width:100%;border-radius:2.4vh 2.4vh 0 0;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:700;font-size:8vh;color:#0E0A24}
+.tv-pod .n{font-size:4vh;font-weight:700;text-align:center}
+.tv-pod .s{font-size:3vh;color:var(--muted)}
+@media (orientation:portrait){#tv{font-size:1.6vh}.tv-split{flex-direction:column!important}.tv-cover{width:36vh;height:36vh}.tv-qr{width:26vh;height:26vh}}
 #rx-layer{position:fixed;inset:0;z-index:59;pointer-events:none;overflow:hidden}
 .rxb{position:absolute;bottom:90px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:rxUp 3.6s cubic-bezier(.2,.7,.3,1) forwards;will-change:transform,opacity}
 .rxb .e{font-size:44px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
@@ -329,6 +375,7 @@ p{margin:0}
     <button class="btn primary" id="go-solo"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Jogar a solo</button>
     <button class="btn outline" id="go-party"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3-5 6-5s5 2 6 5M12 20c1-3 3-5 6-5s3 1 4 3"/></svg>Modo festa</button>
     <button class="btn outline" id="go-room"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="8" height="14" rx="2"/><rect x="14" y="5" width="8" height="14" rx="2"/><path d="M10 12h4"/></svg>Sala online</button>
+    <button class="btn outline" id="go-tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Modo TV</button>
   </div>
   <button class="btn arcade-btn" id="go-hof"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg><span>Recordes</span></button>
   <button class="btn outline" id="go-medals"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500"></span></button>
@@ -337,7 +384,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Medalhas · v64</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Modo TV · v65</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -503,6 +550,21 @@ p{margin:0}
   </div>
 </section>
 
+<!-- TV JOIN -->
+<section class="screen" id="s-tvjoin">
+  <div class="topbar"><button class="icon-btn" id="tvjoin-back" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span style="width:44px"></span></div>
+  <div><h2 style="font-size:32px;font-weight:600;line-height:1.1;margin:0">Modo TV</h2>
+  <p class="muted" style="font-size:15px;line-height:1.55;margin-top:10px">A televisão mostra as perguntas e a pontuação em grande e toca a música. Os telemóveis servem só para responder.</p></div>
+  <ol class="muted" style="font-size:14px;line-height:1.6;margin:0;padding-left:20px">
+    <li>Num telemóvel, cria uma <b>Sala online</b>.</li>
+    <li>Abre esta página no browser da TV (ou num computador ligado à TV).</li>
+    <li>Escreve aqui o código da sala e carrega em <b>Ligar a TV</b>.</li>
+  </ol>
+  <label class="label" for="tv-code" style="margin-bottom:-12px">Código da sala</label>
+  <input class="input px" id="tv-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:6px;font-size:18px;text-align:center">
+  <button class="btn primary" id="tv-go">Ligar a TV</button>
+</section>
+
 <!-- LOBBY -->
 <section class="screen" id="s-lobby">
   <div class="topbar"><button class="icon-btn" id="lobby-leave" aria-label="Sair da sala"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="muted" id="lobby-info"></span><span style="width:44px"></span></div>
@@ -510,6 +572,7 @@ p{margin:0}
     <span class="px" style="font-size:10px;color:#8F86C9">CÓDIGO DA SALA</span>
     <b class="px" id="lobby-code" style="font-size:44px;letter-spacing:10px;color:#FFE03B;text-shadow:0 0 10px #FF8A00,0 0 30px #FF3B3B">----</b>
     <button class="btn arcade-btn" id="lobby-share" style="width:100%">Partilhar o código</button>
+    <p class="muted" id="lobby-tv" style="font-size:13px;line-height:1.5;margin:0"></p>
   </div>
   <span class="label" id="lobby-count"></span>
   <div class="lb" id="lobby-players"></div>
@@ -543,6 +606,7 @@ p{margin:0}
 
 <button id="rx-btn" aria-label="Enviar reação" aria-expanded="false">😄</button>
 <div id="rx-sheet" role="dialog" aria-label="Reações"><div class="em" id="rx-em"></div><div class="ph" id="rx-ph"></div></div>
+<div id="tv"><div class="tv-top"><span class="lg"><i></i>FORTY</span><span class="inf" id="tv-info"></span><span class="cd" id="tv-cd"></span><button id="tv-exit">Sair</button></div><div id="tv-main"></div></div>
 <div id="rx-layer" aria-live="polite"></div>
 <div class="medal-pop" id="medal-pop" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1188,7 +1252,7 @@ function enterRoom(code){
   $('lobby-code').textContent=code;$('lobby-players').innerHTML='';$('lobby-wait').textContent='A ligar…';$('lobby-start').style.display='none';
   show('lobby');clearTimeout(R.timer);pollRoom();
 }
-function leaveRoom(){R.seen={};document.body.classList.remove('inroom');clearTimeout(R.timer);clearTimeout(R.auto);R.code=null;S.mode='solo';stopAudio();try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function leaveRoom(){R.seen={};R.tv=false;R.tvSeen=false;audio.muted=false;document.body.classList.remove('inroom');clearTimeout(R.timer);clearTimeout(R.auto);R.code=null;S.mode='solo';stopAudio();try{history.replaceState(null,'',location.pathname)}catch(e){}}
 $('lobby-leave').onclick=()=>{leaveRoom();renderHome();show('home')};
 $('lobby-share').onclick=async()=>{
   const url=location.origin+location.pathname+'?sala='+R.code;const text='Entra na minha sala do FORTY com o código '+R.code;
@@ -1219,6 +1283,97 @@ function rxBubble(i,name,color){const r=REACTS[i];if(r==null)return;const d=docu
 function rxApply(players,meSeat){for(const p of players){const prev=R.seen[p.seat];R.seen[p.seat]=Math.max(prev||0,p.rseq||0);
   if(prev==null||p.seat===meSeat||p.react==null||!(p.rseq>prev))continue;rxBubble(p.react,p.name,COLORS[p.seat%COLORS.length])}}
 function rxRoomUI(){document.body.classList.toggle('inroom',!!R.code&&['lobby','round','reveal','results'].includes(screen));if(!document.body.classList.contains('inroom'))rxSheet(false)}
+// ---------- TV mode: big screen shows the room, plays the music; phones answer ----------
+const TV={code:null,timer:null,phase:'',round:-1,key:'',audio:new Audio(),stopT:null,raf:0,lock:null};TV.audio.preload='auto';
+const tvHost=()=>location.host||'forty-sigma.vercel.app';
+function openTvJoin(code){if(code)$('tv-code').value=code;show('tvjoin')}
+$('go-tv').onclick=()=>{vibrate(8);openTvJoin()};
+$('tvjoin-back').onclick=()=>{renderHome();show('home')};
+$('tv-code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)});
+$('tv-go').onclick=async()=>{const code=$('tv-code').value.trim().toUpperCase();if(code.length!==4){toast('O código tem 4 letras');return}
+  try{TV.audio.src=SILENT;TV.audio.play().catch(()=>{})}catch(e){}
+  $('tv-go').disabled=true;
+  try{const st=await rpc('forty_room_tv',{p_code:code});if(!st.ok){toast(ROOM_ERR[st.error]||'Não encontrei essa sala');return}
+    try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+    try{if(navigator.wakeLock)TV.lock=await navigator.wakeLock.request('screen')}catch(e){}
+    tvStart(code,st)}catch(e){toast('Sem ligação. Tenta outra vez.')}finally{$('tv-go').disabled=false}};
+$('tv-exit').onclick=()=>tvStop(true);
+function tvStart(code,st){Object.assign(TV,{code,phase:'',round:-1,key:''});R.seen={};document.body.classList.add('tvmode');
+  try{history.replaceState(null,'',location.pathname+'?tv='+code)}catch(e){}tvApply(st);clearTimeout(TV.timer);TV.timer=setTimeout(tvPoll,1000)}
+function tvStop(home){clearTimeout(TV.timer);tvSilence();TV.code=null;document.body.classList.remove('tvmode');try{TV.lock&&TV.lock.release()}catch(e){}TV.lock=null;
+  try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(home){renderHome();show('home')}}
+async function tvPoll(){const code=TV.code;if(!code)return;
+  try{const st=await rpc('forty_room_tv',{p_code:code});if(TV.code!==code)return;
+    if(!st.ok){toast('A sala terminou');tvStop(true);return}tvApply(st)}catch(e){}
+  if(TV.code===code)TV.timer=setTimeout(tvPoll,1000)}
+function tvSilence(){clearTimeout(TV.stopT);cancelAnimationFrame(TV.raf);try{TV.audio.pause()}catch(e){}const q=document.querySelector('.tv-eq');if(q)q.classList.remove('on')}
+const tvChips=(ps,round)=>ps.map(p=>`<span class="tv-chip${round!=null&&p.last_round>=round?' ok':''}"><i style="background:${COLORS[p.seat%COLORS.length]}"></i>${esc(p.name)}</span>`).join('');
+function tvApply(st){
+  TV.offset=Date.parse(st.now)-Date.now();S.level=st.level;S.tracks=st.tracks||[];S.current=S.tracks[st.round]||S.tracks[0];const L=lvl()||LEVELS[2];const ps=st.players||[];
+  rxApply(ps,-1);
+  $('tv-cd').textContent=st.code;
+  $('tv-info').textContent=[st.label,L.name+' · '+L.secs+'s',st.phase==='lobby'||st.phase==='done'?st.total+' rondas':'Ronda '+(st.round+1)+' de '+st.total].filter(Boolean).join('  ·  ');
+  const key=st.phase+':'+st.round,m=$('tv-main');
+  if(key!==TV.key){TV.key=key;tvSilence();
+    if(st.phase==='lobby')tvLobby(st,m);
+    else if(st.phase==='play')tvPlay(st,m,L);
+    else if(st.phase==='reveal')tvReveal(st,m);
+    else tvDone(st,m);
+  }
+  if(st.phase==='lobby'){$('tv-players').innerHTML=ps.length?tvChips(ps):'<span class="tv-sub">Ainda ninguém entrou.</span>';$('tv-count').textContent=ps.length+(ps.length===1?' jogador':' jogadores')}
+  if(st.phase==='play'){$('tv-players').innerHTML=tvChips(ps,st.round);const left=ps.filter(p=>p.last_round<st.round).length;
+    if(TV.heard)$('tv-msg').textContent=left?'Respondam nos telemóveis! Faltam '+left:'Já responderam todos!'}
+  if(st.phase==='reveal')$('tv-lb').innerHTML=tvRows(ps,st.round);
+}
+function tvLobby(st,m){const url=location.origin+location.pathname+'?sala='+st.code;
+  m.innerHTML=`<div class="tv-split" style="display:flex;gap:5vw;align-items:center;flex:1">
+   <div class="tv-col" style="flex:1"><h1 class="tv-h">Entra no jogo</h1>
+    <p class="tv-sub">No telemóvel abre <b>${esc(tvHost())}</b>, escolhe <b>Sala online</b> e escreve o código</p>
+    <div class="tv-code">${esc(st.code)}</div>
+    <span class="label" id="tv-count" style="font-size:2.2vh"></span><div class="tv-chips" id="tv-players"></div>
+    <p class="tv-sub blinkish" style="font-size:2.4vh">À espera que o anfitrião carregue em Começar…</p></div>
+   <div class="tv-col" style="align-items:center"><div class="tv-qr" id="tv-qr"></div><p class="tv-sub" style="font-size:2.4vh">Ou aponta a câmara do telemóvel</p></div></div>`;
+  tvQR(url)}
+let qrLib=null;
+function tvQR(text){const box=$('tv-qr');if(!box)return;
+  const draw=()=>{try{const q=qrcode(0,'M');q.addData(text);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true})}catch(e){box.parentNode.style.display='none'}};
+  if(window.qrcode)return draw();
+  if(!qrLib)qrLib=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
+  qrLib.then(draw,()=>{box.parentNode.style.display='none'})}
+function tvPlay(st,m,L){const t=st.tracks[st.round];TV.heard=false;
+  m.innerHTML=`<div class="tv-col" style="flex:1;justify-content:center;gap:4vh">
+   <p class="tv-big" id="tv-msg">Prepara-te…</p>
+   <div class="tv-eq" id="tv-eq">${Array.from({length:14},(_,i)=>`<span style="animation-delay:${(i*137%700)/1000}s;animation-duration:${.5+(i*53%50)/100}s"></span>`).join('')}</div>
+   <div class="tv-bar"><i id="tv-prog"></i></div>
+   <div class="tv-chips" id="tv-players" style="justify-content:center"></div></div>`;
+  if(!t||!t.preview)return;
+  TV.audio.src=t.preview;TV.audio.load();TV.audio.volume=1;if(singFirst(t)&&t._start==null)findChorus(t);
+  const at=Date.parse(st.round_at),r=st.round;
+  const tick=()=>{if(TV.key!=='play:'+r)return;const left=Math.ceil((at-(Date.now()+TV.offset))/1000);
+    if(left>0){$('tv-msg').textContent='Começa em '+left;TV.stopT=setTimeout(tick,250);return}
+    if(Date.now()+TV.offset-at>8000){TV.heard=true;$('tv-msg').textContent='Respondam nos telemóveis!';return}
+    const s0=singFirst(t)?(t._start??10):0;try{TV.audio.currentTime=s0}catch(e){}
+    const go=()=>{$('tv-msg').textContent='Ouçam!';$('tv-eq').classList.add('on');const t0=performance.now(),ms=L.secs*1000;
+      const pr=()=>{const k=Math.min(1,(performance.now()-t0)/ms);const el=$('tv-prog');if(el)el.style.width=(k*100)+'%';if(k<1)TV.raf=requestAnimationFrame(pr)};pr();
+      TV.stopT=setTimeout(()=>{tvSilence();TV.heard=true;$('tv-msg').textContent='Respondam nos telemóveis!'},ms)};
+    const p=TV.audio.play();if(p&&p.then)p.then(go).catch(()=>{TV.heard=true;$('tv-msg').textContent='Toca no ecrã para ligar o som';document.addEventListener('click',()=>{TV.key='';},{once:true})});else go()};
+  tick()}
+function tvRows(ps,round){const all=[...ps].sort((a,b)=>b.score-a.score).slice(0,8);
+  return all.map((p,i)=>`<div class="tv-row${i===0&&p.score>0?' first':''}"><span class="rk">${i+1}</span><i style="width:1.8vh;height:1.8vh;border-radius:50%;background:${COLORS[p.seat%COLORS.length]}"></i><span class="nm">${esc(p.name)}</span><span class="pl">${round!=null&&p.last_round===round&&p.last_pts?'+'+fmt(p.last_pts):''}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}
+function tvReveal(st,m){const t=st.tracks[st.round]||{artist:{}};const src=hiRes(t.album&&t.album.cover_xl,1000)||(t.album&&t.album.cover_xl)||t.artist.picture_xl||'';
+  const title=t.title_short||t.title||'',art=t._orig||t.artist.name||'';
+  m.innerHTML=`<div class="tv-split" style="display:flex;gap:4vw;align-items:center;flex:1;min-height:0">
+   <div class="tv-col" style="align-items:flex-start"><img class="tv-cover" alt="" src="${esc(src)}">
+    <div class="tv-col" style="gap:1vh;max-width:52vh">${t._decade?`<span class="tv-tag">${esc(String(t._decade))}</span>`:''}<h2 class="tv-h" style="font-size:5.4vh">${esc(title)}</h2><p class="tv-sub" style="font-size:3.4vh">${esc(art)}${t._orig&&t.artist.name?' · versão de '+esc(t.artist.name):''}</p></div></div>
+   <div class="tv-lb" id="tv-lb"></div></div>`;
+  if(src)tintFrom(src);
+  if(t.preview){TV.audio.src=t.preview;TV.audio.volume=.55;try{TV.audio.currentTime=0}catch(e){}TV.audio.play().catch(()=>{})}}
+function tvDone(st,m){const all=[...(st.players||[])].sort((a,b)=>b.score-a.score);const pod=[all[1],all[0],all[2]];const H=['26vh','36vh','18vh'],C=['#C9D3E8','#FFE03B','#FFA94D'],N=[2,1,3];
+  m.innerHTML=`<div class="tv-col" style="flex:1;gap:3vh"><h1 class="tv-h" style="text-align:center">${all[0]?esc(all[0].name)+' ganhou!':'Fim do jogo'}</h1>
+   <div class="tv-pod">${pod.map((p,i)=>p?`<div><span class="n">${esc(p.name)}</span><span class="s">${fmt(p.score)} pontos</span><div class="blk" style="height:${H[i]};background:${C[i]}">${N[i]}</div></div>`:'<div></div>').join('')}</div>
+   ${all.length>3?`<div class="tv-chips" style="justify-content:center">${all.slice(3).map((p,i)=>`<span class="tv-chip">${i+4}º ${esc(p.name)} · ${fmt(p.score)}</span>`).join('')}</div>`:''}</div>`;
+  if(st.phase==='done'&&all.length)setTimeout(()=>confetti(220),300)}
 async function pollRoom(){
   clearTimeout(R.timer);const code=R.code;if(!code)return;
   try{const st=await rpc('forty_room_state',{p_code:code,p_token:hofToken()});
@@ -1230,6 +1385,7 @@ async function pollRoom(){
 }
 function applyRoom(st){
   R.host=st.host;R.offset=Date.parse(st.now)-Date.now();
+  if(!!st.tv!==!!R.tv){R.tv=!!st.tv;audio.muted=R.tv;if(R.tv)toast('TV ligada: a música toca na TV');else if(R.tvSeen)toast('A TV desligou-se: o som volta ao telemóvel');R.tvSeen=true}
   S.level=st.level;S.totalRounds=st.total;S.tracks=st.tracks;S.roomLabel=st.label||'';
   S.scores=st.players.map(p=>({...p,color:COLORS[p.seat%COLORS.length]}));rxApply(st.players,st.me);rxRoomUI();
   S.me=S.scores.findIndex(p=>p.seat===st.me);
@@ -1263,6 +1419,7 @@ function renderLobby(st){
   const L=lvl();$('lobby-info').textContent=[st.label,L.name+' · '+L.secs+'s',st.total+' rondas'].filter(Boolean).join(' · ');
   $('lobby-count').textContent=S.scores.length+(S.scores.length===1?' jogador':' jogadores')+' · máximo 12';
   $('lobby-players').innerHTML=S.scores.map((p,i)=>`<div class="glass${i===S.me?' me':''}"><span class="swatch" style="background:${p.color};color:${p.color};width:12px;height:12px"></span><span class="nm">${esc(p.name)}${i===S.me?'<span class="you">TU</span>':''}</span><span class="muted" style="font-size:13px">${p.seat===0?'anfitrião':''}</span></div>`).join('');
+  $('lobby-tv').innerHTML=st.tv?'📺 A TV está ligada a esta sala. A música vai tocar na TV.':'📺 Têm uma TV? Abram <b>'+esc(tvHost())+'</b> no browser da TV, escolham <b>Modo TV</b> e escrevam o código <b>'+esc(st.code||R.code)+'</b>.';
   $('lobby-start').style.display=R.host?'flex':'none';$('lobby-start').textContent='Começar · '+S.scores.length+(S.scores.length===1?' jogador':' jogadores');
   $('lobby-wait').textContent=R.host?'Quando estiverem todos, carrega em Começar.':'À espera que o anfitrião comece…';
 }
@@ -1711,6 +1868,7 @@ $('res-home').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceS
 
 renderHome();moodFor('home');
 try{const d=new URLSearchParams(location.search).get('desafio');if(d&&/^[A-Za-z0-9]{6}$/.test(d))openChallenge(d.toUpperCase())}catch(e){}
+try{const q=new URLSearchParams(location.search).get('tv');if(q&&/^[A-Za-z]{4}$/.test(q))openTvJoin(q.toUpperCase())}catch(e){}
 try{const q=new URLSearchParams(location.search).get('sala');if(q&&/^[A-Za-z]{4}$/.test(q))openRoomMenu(q.toUpperCase())}catch(e){}
 // ---------- update: compare with the version online and reload if there is a newer one ----------
 async function checkUpdate(manual){
