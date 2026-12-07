@@ -135,6 +135,7 @@ body.tvmode .rxb{zoom:1.9}
 .chal-score b{font-size:56px;font-weight:700;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
 .chal-box{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px}
 .chal-box h3{margin:0;font-size:16px;font-weight:600}
+.rv-stat{margin:6px 0 0;font-size:14px;font-weight:600;min-height:20px;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}.rv-stat.on{opacity:1;transform:none}
 .songs-h{display:flex;align-items:center;gap:12px;justify-content:space-between;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:0}
 .songs-h b{display:block;font-size:16px;font-weight:600}.songs-h small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.songs-h svg{transition:transform .25s;flex:none}
 .songs.open .songs-h svg{transform:rotate(180deg)}.songs-l{display:none;flex-direction:column;gap:8px;margin-top:4px}.songs.open .songs-l{display:flex}
@@ -477,7 +478,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Treino · v83</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Estatísticas · v84</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -578,6 +579,7 @@ p{margin:0}
       <h2 class="song-title" id="rv-title"></h2>
       <span class="muted" style="font-size:17px" id="rv-artist"></span>
       <p id="rv-lyric" style="display:none;margin:8px 0 0;font-size:15px;line-height:1.4"></p>
+      <p id="rv-stat" class="rv-stat"></p>
     </div>
     <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="points" id="rv-points"></span><span class="muted" style="font-size:13px" id="rv-calc"></span></div>
     <div class="parts" id="rv-parts"></div>
@@ -1971,6 +1973,7 @@ function evaluate(gaveUp){
   }
   if(S.survival&&!pts){S.lives--;vibrate([60,40,60])}
   S.lastResult={tOk,aOk,lOk,pts,base,parts,calc,who,gaveUp};
+  if(S.mode!=='party'&&!S.training&&S.current&&S.current.id&&!S.current._line)songStat(S.current.id,pts>0);
   if(S.mode==='solo'||S.mode==='room'){medalsRound(p,L,S.lastResult);profRound(p,S.lastResult)}
   if(S.mode==='party'&&gaveUp)S.scores.forEach(s=>s.streak=0);
   if(S.mode==='room'){S.lastResult.round=S.i;sendRoomAnswer();return}
@@ -2017,7 +2020,7 @@ function reveal(){
   countUp($('rv-points'),r.pts);
   $('rv-calc').textContent=r.pts&&r.calc.length?fmt(r.base)+' base · '+r.calc.join(' · '):'';
   $('rv-parts').innerHTML=[...(t._next?[['Letra',r.parts.lyric]]:[]),['Título',r.parts.title],[t._orig?'Original':'Artista',r.parts.artist],['Bónus',r.parts.bonus]].map(([k,v])=>`<div class="glass"><span>${k}</span><b>${v?'+'+fmt(v):'—'}</b></div>`).join('');
-  $('rv-fav').dataset.fav=t._line?'':t.id;$('rv-fav').style.display=t._line?'none':'';favSync($('s-reveal'));
+  statShow();$('rv-fav').dataset.fav=t._line?'':t.id;$('rv-fav').style.display=t._line?'none':'';favSync($('s-reveal'));
   const cv=(t.album&&(t.album.cover_big||t.album.cover_medium))||'';$('rv-cover').style.visibility=cv?'visible':'hidden';$('rv-cover').src=cv;
   const survEnd=S.survival&&(S.lives<=0||S.i+1>=S.tracks.length&&!S.survBusy);
   $('rv-next').textContent=S.survival?(survEnd?'Ver resultados':'Próxima · '+survHearts()):S.i+1>=S.totalRounds?'Ver resultados':'Próxima';$('rv-next').disabled=false;
@@ -2229,6 +2232,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(
   document.querySelectorAll('[data-acc]').forEach(x=>x.classList.toggle('on',x===b))});
 applyAccent();
 // ---------- share the result as an image ----------
+// ---------- per-song statistics shared by all players ----------
+const STAT={};
+async function songStat(id,hit){STAT[id]=null;statShow();try{const r=await rpc('forty_song_stat',{p_id:id,p_hit:hit});if(r&&r.ok){STAT[id]=r;statShow()}}catch(e){}}
+function statShow(){const el=$('rv-stat');const t=S.current;if(!el||!t)return;const r=STAT[t.id];if(!r){el.classList.remove('on');el.textContent='';return}
+  const pct=Math.round(r.hits/r.plays*100);
+  el.textContent=r.plays<5?'🆕 Esta música ainda é nova no FORTY: só '+r.plays+(r.plays===1?' pessoa a ouviu':' pessoas a ouviram'):pct<=25?'🔥 Só '+pct+'% dos jogadores acertaram nesta!':pct>=75?'👏 '+pct+'% dos jogadores acertaram nesta':pct+'% dos jogadores acertaram nesta';
+  requestAnimationFrame(()=>el.classList.add('on'))}
 function gotKey(){return S.mode+(S.mode==='room'?R.code:'')+':'+(S.tracks&&S.tracks[0]&&S.tracks[0].id)+(S.survival?':s':'')}
 function gotAdd(t,pts){if(!t)return;const k=gotKey();if(S.gotK!==k){S.gotK=k;S.got=[];S.log={}}
   S.log[t.id]=pts>0;if(!pts)return;
