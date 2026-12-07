@@ -241,7 +241,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 3 dez · Mariah Carey · v48</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Natal · v49</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -461,6 +461,7 @@ const PLAYLISTS=[
   ...DECADES,
   {id:'pimba',name:'Pimba'},
   {id:'covers',name:'Covers: adivinha o original'},
+  {id:'natal',name:'Natal'},
   {id:'top',name:'Top do momento',path:'/chart/0/tracks?limit=100'},
   {id:'artist',name:'Um artista à escolha',path:null}
 ];
@@ -867,6 +868,21 @@ async function loadLyricsGame(){
 }
 // ---------- Covers: a famous cover plays, the player names the original artist ----------
 const COVERS=`Johnny Cash|Hurt|Nine Inch Nails;Jimi Hendrix|All Along the Watchtower|Bob Dylan;Whitney Houston|I Will Always Love You|Dolly Parton;Sinéad O'Connor|Nothing Compares 2 U|Prince;Soft Cell|Tainted Love|Gloria Jones;Jeff Buckley|Hallelujah|Leonard Cohen;Gary Jules|Mad World|Tears for Fears;Nirvana|The Man Who Sold the World|David Bowie;Guns N' Roses|Knockin' on Heaven's Door|Bob Dylan;Joe Cocker|With a Little Help from My Friends|The Beatles;Aretha Franklin|Respect|Otis Redding;UB40|Red Red Wine|Neil Diamond;Fugees|Killing Me Softly with His Song|Roberta Flack;Marilyn Manson|Sweet Dreams (Are Made of This)|Eurythmics;Disturbed|The Sound of Silence|Simon & Garfunkel;Alien Ant Farm|Smooth Criminal|Michael Jackson;Pet Shop Boys|Always on My Mind|Elvis Presley;Johnny Cash|Personal Jesus|Depeche Mode;Placebo|Running Up That Hill|Kate Bush;Lana Del Rey|Doin' Time|Sublime;The Beatles|Twist and Shout|The Isley Brothers;Leona Lewis|Run|Snow Patrol;Florence + The Machine|You've Got the Love|Candi Staton;Westlife|Mandy|Barry Manilow;Van Halen|You Really Got Me|The Kinks;Cake|I Will Survive|Gloria Gaynor;The Bangles|Hazy Shade of Winter|Simon & Garfunkel;Limp Bizkit|Behind Blue Eyes|The Who;Ike & Tina Turner|Proud Mary|Creedence Clearwater Revival;The White Stripes|Jolene|Dolly Parton;Social Distortion|Ring of Fire|Johnny Cash;Eva Cassidy|Over the Rainbow|Judy Garland;Weezer|Africa|Toto;Shinedown|Simple Man|Lynyrd Skynyrd;Michael Bublé|Feeling Good|Nina Simone;Bananarama|Venus|Shocking Blue;Kim Wilde|You Keep Me Hangin' On|The Supremes;Celine Dion|All by Myself|Eric Carmen;Mariah Carey|Without You|Harry Nilsson;Santana|Black Magic Woman|Fleetwood Mac;Joan Jett & The Blackhearts|Crimson and Clover|Tommy James & The Shondells;Elvis Presley|Blue Suede Shoes|Carl Perkins;Rage Against the Machine|How I Could Just Kill a Man|Cypress Hill;Muse|Can't Take My Eyes Off You|Frankie Valli;Boyzone|Words|Bee Gees;Seal|Kiss from a Rose|Seal;Mariah Carey|Against All Odds (Take a Look at Me Now)|Phil Collins`.split(';').map(x=>{const [a,t,o]=x.split('|');return {a,t,o}}).filter(c=>c.a!==c.o);
+// ---------- Natal: Christmas songs (Portuguese, American, British) ----------
+const NATAL=`Mariah Carey|All I Want for Christmas Is You;Wham!|Last Christmas;Band Aid|Do They Know It's Christmas?;Bing Crosby|White Christmas;Brenda Lee|Rockin' Around the Christmas Tree;Bobby Helms|Jingle Bell Rock;Chris Rea|Driving Home for Christmas;Slade|Merry Xmas Everybody;Wizzard|I Wish It Could Be Christmas Everyday;Shakin' Stevens|Merry Christmas Everyone;John Lennon|Happy Xmas (War Is Over);Paul McCartney|Wonderful Christmastime;The Pogues|Fairytale of New York;José Feliciano|Feliz Navidad;Michael Bublé|It's Beginning to Look a Lot Like Christmas;Ariana Grande|Santa Tell Me;Justin Bieber|Mistletoe;Frank Sinatra|Let It Snow! Let It Snow! Let It Snow!;Nat King Cole|The Christmas Song;Elvis Presley|Blue Christmas;Darlene Love|Christmas (Baby Please Come Home);Kelly Clarkson|Underneath the Tree;Sia|Snowman;East 17|Stay Another Day;Cliff Richard|Mistletoe and Wine;Elton John|Step Into Christmas;Boney M.|Mary's Boy Child – Oh My Lord;Queen|Thank God It's Christmas;The Darkness|Christmas Time (Don't Let the Bells End);Andy Williams|It's the Most Wonderful Time of the Year;Burl Ives|A Holly Jolly Christmas;Bruce Springsteen|Santa Claus Is Comin' to Town;Mud|Lonely This Christmas;Greg Lake|I Believe in Father Christmas;Santo Amaro de Oeiras|A Todos um Bom Natal;Anjos|Nesta Noite Branca;José Afonso|Natal dos Simples;Boss AC|Carta ao Pai Natal;Rui Veloso|Presépio de Lata;Luísa Sobral|Canção de Natal`.split(';').map(x=>{const [a,t]=x.split('|');return {a,t}}).filter(h=>!banned(h.a,h.t));
+async function loadNatal(){
+  const recent=new Set(store.get('recent',[]));
+  const pool=shuffle(NATAL.map(h=>({a:h.a,t:h.t,d:'',key:pairKey(h.a,h.t)}))).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
+  const out=[],seenA=new Set();let i=0;
+  while(out.length<ROUNDS&&i<pool.length){
+    const batch=pool.slice(i,i+Math.max(4,ROUNDS-out.length+2));i+=batch.length;
+    const got=await Promise.all(batch.map(async h=>{const t=await resolveHit(h);if(t){t._decade='Natal';t._key=h.key}return t}));
+    got.forEach(t=>{const an=t&&norm(t.artist.name);if(t&&out.length<ROUNDS&&!seenA.has(an)){seenA.add(an);out.push(t)}});
+  }
+  if(!out.length)throw new Error('rede');
+  store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
+  return shuffle(out);
+}
 async function loadCovers(){
   const recent=new Set(store.get('recent',[]));
   const pool=shuffle(COVERS.map(c=>({a:c.a,t:c.t,o:c.o,d:'',key:pairKey(c.a,c.t)}))).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
@@ -883,6 +899,7 @@ async function loadCovers(){
 async function loadTracks(){
   const g=genre();
   if(S.playlist==='covers')return loadCovers();
+  if(S.playlist==='natal')return loadNatal();
   if(S.playlist==='pimba')return loadPimba();
   if(S.playlist==='mix')return loadCurated(DECADES.map(d=>d.id),g.id);
   if(DECADES.some(d=>d.id===S.playlist))return loadCurated([S.playlist],g.id);
@@ -1158,7 +1175,7 @@ function playSnippet(){
   if(p&&p.then)p.then(begin).catch(()=>{toast('Não consegui tocar o excerto. Carrega outra vez.');$('play-lbl').textContent='Tocar';$('play').classList.add('big')});else begin();
 }
 // find the loudest 10 s of the 30 s preview: in most songs that is the chorus, with the voice
-const singFirst=t=>!!(t&&(t._orig||t._decade==='Pimba'));
+const singFirst=t=>!!(t&&(t._orig||t._decade==='Pimba'||t._decade==='Natal'));
 async function findChorus(t){
   try{
     const buf=await (await fetch(t.preview)).arrayBuffer();
