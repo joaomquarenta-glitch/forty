@@ -252,6 +252,17 @@ p{margin:0}
 #rbuzz-btn.ready{animation:rbPulse 1.2s ease-in-out infinite}
 @keyframes rbPulse{0%,100%{box-shadow:0 14px 0 #7A0A1C,0 26px 50px -10px rgba(255,59,92,.6)}50%{box-shadow:0 14px 0 #7A0A1C,0 26px 70px 0 rgba(255,59,92,.95)}}
 #rbuzz-msg{font-weight:600;font-size:16px;min-height:22px}
+.tm-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:18px;border:1.5px solid transparent;position:relative;overflow:hidden}
+.tm b{font-family:Sora,sans-serif;font-size:22px;font-weight:700}.tm small{font-size:12px;font-weight:600;opacity:.85}
+.tm.t0{background:rgba(255,92,138,.18);border-color:rgba(255,92,138,.55)}.tm.t1{background:rgba(88,233,255,.16);border-color:rgba(88,233,255,.55)}
+.tm.lead::after{content:'👑';position:absolute;right:10px;top:8px;font-size:18px}
+.tv-tm .tm{padding:1.6vh 2.4vh;border-radius:2.2vh}.tv-tm .tm b{font-size:5vh}.tv-tm .tm small{font-size:2.2vh}.tv-tm{margin-bottom:1vh}
+.tm-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm-pick button{height:48px;border-radius:16px;font:inherit;font-weight:600;color:var(--text);cursor:pointer;border:1.5px solid var(--edge);background:var(--glass)}
+.tm-pick button.on.t0{background:#FF5C8A;border-color:#FF5C8A;color:#fff}.tm-pick button.on.t1{background:#58E9FF;border-color:#58E9FF;color:#0E0A24}
+.tbadge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px}
+.tbadge.t0{background:#FF5C8A;color:#fff}.tbadge.t1{background:#58E9FF;color:#0E0A24}
 .bz-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;text-align:left;width:100%;font:inherit;color:var(--text);cursor:pointer}
 .bz-toggle b{display:block;font-size:15px}.bz-toggle small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .bz-sw{width:48px;height:28px;border-radius:14px;background:var(--glass2);position:relative;flex:none;transition:background .25s}
@@ -435,7 +446,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Campainha · v74</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Equipas · v75</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -640,6 +651,8 @@ p{margin:0}
     <p class="muted" id="lobby-tv" style="font-size:13px;line-height:1.5;margin:0"></p>
   </div>
   <button type="button" class="glass bz-toggle" id="lobby-buzz" style="display:none"><span><b>🔔 Modo campainha</b><small id="lobby-buzz-sub">Quem carrega primeiro responde. Se falhar, os outros podem tentar.</small></span><span class="bz-sw" aria-hidden="true"></span></button>
+  <button type="button" class="glass bz-toggle" id="lobby-teams" style="display:none"><span><b>👥 Equipas</b><small id="lobby-teams-sub">Vermelha contra Azul. Os pontos de cada equipa somam-se.</small></span><span class="bz-sw" aria-hidden="true"></span></button>
+  <div class="tm-pick" id="lobby-teampick" style="display:none"><button type="button" class="t0" data-team="0">🔴 Vermelha</button><button type="button" class="t1" data-team="1">🔵 Azul</button></div>
   <span class="label" id="lobby-count"></span>
   <div class="lb" id="lobby-players"></div>
   <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
@@ -1443,7 +1456,7 @@ function tvApply(st){
   if(st.phase==='play'){$('tv-players').innerHTML=tvChips(ps,st.round);const left=ps.filter(p=>p.last_round<st.round).length;
     if(st.buzz){const w=st.buzz_seat!=null&&ps.find(p=>p.seat===st.buzz_seat);if(w){$('tv-msg').textContent='🔔 '+w.name+' carregou primeiro!';tvSilence()}else if(TV.heard)$('tv-msg').textContent='Quem sabe? Carreguem na campainha!'}
     else if(TV.heard)$('tv-msg').textContent=left?'Respondam nos telemóveis! Faltam '+left:'Já responderam todos!'}
-  if(st.phase==='reveal')$('tv-lb').innerHTML=tvRows(ps,st.round);
+  if(st.phase==='reveal')$('tv-lb').innerHTML=(st.teams?teamBar(ps,'tv-tm'):'')+tvRows(ps,st.round);
 }
 function tvLobby(st,m){const url=location.origin+location.pathname+'?sala='+st.code;
   m.innerHTML=`<div class="tv-split" style="display:flex;gap:5vw;align-items:center;flex:1">
@@ -1488,11 +1501,22 @@ function tvReveal(st,m){TV.track=null;const t=st.tracks[st.round]||{artist:{}};c
    <div class="tv-lb" id="tv-lb"></div></div>`;
   if(src)tintFrom(src);
   if(t.preview){TV.audio.src=t.preview;TV.audio.volume=.55;try{TV.audio.currentTime=0}catch(e){}TV.audio.play().catch(()=>{})}}
-function tvDone(st,m){const all=[...(st.players||[])].sort((a,b)=>b.score-a.score);const pod=[all[1],all[0],all[2]];const H=['26vh','36vh','18vh'],C=['#C9D3E8','#FFE03B','#FFA94D'],N=[2,1,3];
-  m.innerHTML=`<div class="tv-col" style="flex:1;gap:3vh"><h1 class="tv-h" style="text-align:center">${all[0]?esc(all[0].name)+' ganhou!':'Fim do jogo'}</h1>
+function tvDone(st,m){const all=[...(st.players||[])].sort((a,b)=>b.score-a.score);const tt=st.teams?teamTot(all):null,tw=tt?(tt[0].s===tt[1].s?-1:tt[0].s>tt[1].s?0:1):null;const pod=[all[1],all[0],all[2]];const H=['26vh','36vh','18vh'],C=['#C9D3E8','#FFE03B','#FFA94D'],N=[2,1,3];
+  m.innerHTML=`<div class="tv-col" style="flex:1;gap:3vh"><h1 class="tv-h" style="text-align:center">${tt?(tw<0?'Empate entre equipas!':'Equipa '+TEAM_N[tw]+' ganhou!'):all[0]?esc(all[0].name)+' ganhou!':'Fim do jogo'}</h1>${tt?teamBar(all,'tv-tm'):''}
    <div class="tv-pod">${pod.map((p,i)=>p?`<div><span class="n">${esc(p.name)}</span><span class="s">${fmt(p.score)} pontos</span><div class="blk" style="height:${H[i]};background:${C[i]}">${N[i]}</div></div>`:'<div></div>').join('')}</div>
    ${all.length>3?`<div class="tv-chips" style="justify-content:center">${all.slice(3).map((p,i)=>`<span class="tv-chip">${i+4}º ${esc(p.name)} · ${fmt(p.score)}</span>`).join('')}</div>`:''}</div>`;
   if(st.phase==='done'&&all.length)setTimeout(()=>confetti(220),300)}
+// ---------- teams in online rooms (Vermelha vs Azul) ----------
+const TEAM_N=['Vermelha','Azul'],TEAM_C=['#FF5C8A','#58E9FF'];
+const teamOf=p=>p.team!=null?p.team:p.seat%2;
+function teamTot(ps){const t=[{s:0,n:0},{s:0,n:0}];ps.forEach(p=>{const k=teamOf(p);t[k].s+=p.score||0;t[k].n++});return t}
+function teamBar(ps,cls){const t=teamTot(ps);const lead=t[0].s===t[1].s?-1:t[0].s>t[1].s?0:1;
+  return `<div class="tm-bar ${cls||''}">${t.map((x,i)=>`<div class="tm t${i}${lead===i?' lead':''}"><small>Equipa ${TEAM_N[i]} · ${x.n} ${x.n===1?'jogador':'jogadores'}</small><b>${fmt(x.s)}</b></div>`).join('')}</div>`}
+$('lobby-teams').onclick=async()=>{if(!R.host)return;const on=!$('lobby-teams').classList.contains('on');$('lobby-teams').classList.toggle('on',on);vibrate(10);
+  try{await rpc('forty_room_host',{p_code:R.code,p_token:hofToken(),p_action:on?'teams_on':'teams_off'});pollRoom()}catch(e){toast('Sem ligação')}};
+$('lobby-teampick').onclick=async e=>{const b=e.target.closest('[data-team]');if(!b||!R.code)return;vibrate(10);
+  [...$('lobby-teampick').children].forEach(x=>x.classList.toggle('on',x===b));
+  try{await rpc('forty_room_team',{p_code:R.code,p_token:hofToken(),p_team:+b.dataset.team});pollRoom()}catch(e){toast('Sem ligação')}};
 // ---------- buzzer in online rooms: first to press answers; a miss locks you out for that song ----------
 function buzzUI(st,me){
   const mine=st.buzz_seat===me.seat,other=st.buzz_seat!=null&&!mine,locked=(st.locked||[]).includes(me.seat);
@@ -1531,7 +1555,7 @@ function applyRoom(st){
   if(S.me<0){toast('Já não estás nesta sala');leaveRoom();renderHome();show('home');return}
   const me=S.scores[S.me];
   if(st.phase==='lobby'){renderLobby(st);if(screen!=='lobby')show('lobby');return}
-  R.buzz=!!st.buzz;document.body.classList.toggle('rbuzz',R.buzz);
+  R.buzz=!!st.buzz;R.teams=!!st.teams;document.body.classList.toggle('rbuzz',R.buzz);
   if(st.phase==='play'){
     if(R.round!==st.round){R.round=st.round;S.i=st.round;S.lastResult=null;startRound();autoPlay(st.round_at)}
     if(R.buzz&&R.answered<st.round)buzzUI(st,me);
@@ -1559,8 +1583,10 @@ function resultFromServer(me,round){
 function renderLobby(st){
   const L=lvl();$('lobby-info').textContent=[st.label,L.name+' · '+L.secs+'s',st.total+' rondas'].filter(Boolean).join(' · ');
   $('lobby-count').textContent=S.scores.length+(S.scores.length===1?' jogador':' jogadores')+' · máximo 12';
-  $('lobby-players').innerHTML=S.scores.map((p,i)=>`<div class="glass${i===S.me?' me':''}"><span class="swatch" style="background:${p.color};color:${p.color};width:12px;height:12px"></span><span class="nm">${esc(p.name)}${i===S.me?'<span class="you">TU</span>':''}</span><span class="muted" style="font-size:13px">${p.seat===0?'anfitrião':''}</span></div>`).join('');
+  $('lobby-players').innerHTML=S.scores.map((p,i)=>`<div class="glass${i===S.me?' me':''}"><span class="swatch" style="background:${p.color};color:${p.color};width:12px;height:12px"></span><span class="nm">${esc(p.name)}${i===S.me?'<span class="you">TU</span>':''}${R.teams?`<span class="tbadge t${teamOf(p)}">${TEAM_N[teamOf(p)]}</span>`:''}</span><span class="muted" style="font-size:13px">${p.seat===0?'anfitrião':''}</span></div>`).join('');
   $('lobby-tv').innerHTML=st.tv?'📺 A TV está ligada a esta sala. A música vai tocar na TV.':'📺 Têm uma TV? Abram <b>'+esc(tvHost())+'</b> no browser da TV, escolham <b>Modo TV</b> e escrevam o código <b>'+esc(st.code||R.code)+'</b>.';
+  R.teams=!!st.teams;const tg=$('lobby-teams');tg.style.display='flex';tg.classList.toggle('on',R.teams);tg.disabled=!R.host;$('lobby-teams-sub').textContent=(R.host?'':(R.teams?'Ligado pelo anfitrião. ':'Desligado pelo anfitrião. '))+'Vermelha contra Azul. Os pontos de cada equipa somam-se.';
+  $('lobby-teampick').style.display=R.teams?'grid':'none';if(R.teams){const mt=teamOf(S.scores[S.me]);[...$('lobby-teampick').children].forEach(x=>x.classList.toggle('on',+x.dataset.team===mt))}
   const bz=$('lobby-buzz');bz.style.display='flex';bz.classList.toggle('on',!!st.buzz);bz.disabled=!R.host;$('lobby-buzz-sub').textContent=(R.host?'':(st.buzz?'Ligado pelo anfitrião. ':'Desligado pelo anfitrião. '))+'Quem carrega primeiro responde. Se falhar, os outros podem tentar.';
   $('lobby-start').style.display=R.host?'flex':'none';$('lobby-start').textContent='Começar · '+S.scores.length+(S.scores.length===1?' jogador':' jogadores');
   $('lobby-wait').textContent=R.host?'Quando estiverem todos, carrega em Começar.':'À espera que o anfitrião comece…';
@@ -1589,7 +1615,7 @@ function renderRoomWait(){
 function renderRoomBoard(){
   const all=[...S.scores].sort((a,b)=>b.score-a.score),mine=S.scores[S.me];
   const ranked=all.filter((p,i)=>i<4||p===mine);
-  $('rv-room').innerHTML=ranked.map((p,i)=>{const got=p.last_round===S.i&&p.last_pts>0;return `<div class="glass${p===S.scores[S.me]?' me':''}"><span class="muted" style="width:20px;font-weight:600">${all.indexOf(p)+1}</span><span class="swatch" style="background:${p.color};color:${p.color};width:12px;height:12px"></span><span class="nm">${esc(p.name)}</span><span class="rp">${got?'+'+fmt(p.last_pts):p.last_round===S.i?'0':'—'}</span><span class="sc">${fmt(p.score)}</span></div>`}).join('');
+  $('rv-room').innerHTML=(R.teams?teamBar(S.scores):'')+ranked.map((p,i)=>{const got=p.last_round===S.i&&p.last_pts>0;return `<div class="glass${p===S.scores[S.me]?' me':''}"><span class="muted" style="width:20px;font-weight:600">${all.indexOf(p)+1}</span><span class="swatch" style="background:${p.color};color:${p.color};width:12px;height:12px"></span><span class="nm">${esc(p.name)}${R.teams?`<span class="tbadge t${teamOf(p)}">${TEAM_N[teamOf(p)][0]}</span>`:''}</span><span class="rp">${got?'+'+fmt(p.last_pts):p.last_round===S.i?'0':'—'}</span><span class="sc">${fmt(p.score)}</span></div>`}).join('');
 }
 
 // ---------- save & resume ----------
@@ -1971,7 +1997,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classLis
 
 // ---------- results ----------
 function results(){
-  store.set('save',null);
+  store.set('save',null);const ot=$('res-teams');if(ot)ot.remove();
   const ranked=[...S.scores].sort((a,b)=>b.score-a.score);
   if(S.mode==='solo'){
     const p=S.scores[0];const best=store.get('best',0);const rec=p.score>best;
@@ -1994,7 +2020,10 @@ function results(){
     const bs=[...S.scores].sort((a,b)=>b.best-a.best)[0],bh=[...S.scores].sort((a,b)=>b.hits-a.hits)[0];
     $('res-stats').innerHTML=`<div class="glass stat"><span>Maior sequência</span><b style="font-size:16px">${esc(bs.name)} · ${bs.best}</b></div><div class="glass stat"><span>Mais acertos</span><b style="font-size:16px">${esc(bh.name)} · ${bh.hits}</b></div>`;
     $('res-hof').style.display='none';$('res-chal').style.display='none';
-    show('results');if(S.mode==='room'&&S.scores[S.me]){offerHof(S.scores[S.me]);medalsGame(S.scores[S.me],S.scores.length>1&&ranked[0]===S.scores[S.me]&&ranked[0].score>0)}if(ranked[0].score>0)setTimeout(()=>confetti(240,innerWidth/2,innerHeight*.3),500);
+    let won=S.scores.length>1&&ranked[0]===S.scores[S.me]&&ranked[0].score>0;
+    if(S.mode==='room'&&R.teams&&S.scores[S.me]){const t=teamTot(S.scores);const w=t[0].s===t[1].s?-1:t[0].s>t[1].s?0:1;
+      $('res-title').textContent=w<0?'Empate entre equipas!':'Equipa '+TEAM_N[w]+' ganhou!';$('res-stats').insertAdjacentHTML('beforebegin','<div id="res-teams">'+teamBar(S.scores)+'</div>');won=w>=0&&teamOf(S.scores[S.me])===w}
+    show('results');if(S.mode==='room'&&S.scores[S.me]){offerHof(S.scores[S.me]);medalsGame(S.scores[S.me],won)}if(ranked[0].score>0)setTimeout(()=>confetti(240,innerWidth/2,innerHeight*.3),500);
   }
 }
 // ---------- challenge a friend by link ----------
