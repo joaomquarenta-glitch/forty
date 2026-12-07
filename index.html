@@ -252,6 +252,16 @@ p{margin:0}
 #rbuzz-btn.ready{animation:rbPulse 1.2s ease-in-out infinite}
 @keyframes rbPulse{0%,100%{box-shadow:0 14px 0 #7A0A1C,0 26px 50px -10px rgba(255,59,92,.6)}50%{box-shadow:0 14px 0 #7A0A1C,0 26px 70px 0 rgba(255,59,92,.95)}}
 #rbuzz-msg{font-weight:600;font-size:16px;min-height:22px}
+.xp-card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:22px}
+#res-xp{display:none;flex-direction:column;gap:10px;padding:16px;border-radius:22px}
+.xp-top{display:flex;align-items:center;gap:12px}.xp-top b{display:block;font-size:16px}.xp-top small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.xp-lv{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:700;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);flex:none;box-shadow:0 8px 20px -8px var(--accent)}
+.xp-gain{font-weight:700;color:var(--accent);font-size:15px}
+.xp-tr{height:10px;border-radius:5px;background:var(--glass2);overflow:hidden}.xp-tr i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1.4s cubic-bezier(.2,.9,.25,1) .3s}
+.xp-unl{margin:0;font-size:13px}
+.acc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:14px;border:1.5px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:11px;cursor:pointer}
+.acc i{width:34px;height:34px;border-radius:50%;display:block}.acc.on{border-color:var(--accent);background:var(--glass)}.acc:disabled{opacity:.4;cursor:default}.acc:disabled i{filter:grayscale(1)}
 .tm-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tm{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:18px;border:1.5px solid transparent;position:relative;overflow:hidden}
 .tm b{font-family:Sora,sans-serif;font-size:22px;font-weight:700}.tm small{font-size:12px;font-weight:600;opacity:.85}
@@ -440,13 +450,13 @@ p{margin:0}
     <button class="btn outline" id="go-tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Modo TV</button>
   </div>
   <button class="btn arcade-btn" id="go-hof"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg><span>Recordes</span></button>
-  <div style="display:flex;gap:10px"><button class="btn outline" id="go-prof" style="flex:1"><span aria-hidden="true" style="font-size:20px">📊</span>Perfil</button><button class="btn outline" id="go-medals" style="flex:1.25"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
+  <div style="display:flex;gap:10px"><button class="btn outline" id="go-prof" style="flex:1"><span aria-hidden="true" style="font-size:20px">📊</span>Perfil <span class="muted" id="prof-lv" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><button class="btn outline" id="go-medals" style="flex:1.25"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
   <div class="stats" style="margin-top:auto">
     <div class="glass stat"><span>Melhor pontuação</span><b id="best-score">0</b></div>
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Equipas · v75</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Níveis · v76</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -570,6 +580,7 @@ p{margin:0}
   </div>
   <div class="podium" id="podium"></div>
   <div class="lb" id="leaderboard"></div>
+  <div class="glass" id="res-xp"></div>
   <div class="stats" id="res-stats"></div>
   <div class="cab mini" id="res-hof" style="display:none"></div>
   <div class="glass chal-box" id="res-chal" style="display:none"></div>
@@ -954,7 +965,7 @@ function updateCatBanner(){const pl=S.playlist;clearInterval(cbTimer);cbTimer=nu
   cbShow(CAT_ROT[cbIdx%CAT_ROT.length]);
   if(!reduced)cbTimer=setInterval(()=>{if(document.hidden||screen!=='home')return;cbIdx++;cbShow(CAT_ROT[cbIdx%CAT_ROT.length])},5000)}
 function renderHome(){updateCatBanner();if(!PLAYLISTS.some(p=>p.id===S.playlist))S.playlist='mix';
-  $('best-score').textContent=fmt(store.get('best',0));try{$('medal-count').textContent=Object.keys(medalsGot()).length+' / '+MEDALS.length}catch(e){}
+  $('best-score').textContent=fmt(store.get('best',0));try{$('medal-count').textContent=Object.keys(medalsGot()).length+' / '+MEDALS.length}catch(e){}try{$('prof-lv').textContent='Nv '+xpLevel(store.get('xp',0)).l}catch(e){}
   $('best-streak').textContent=store.get('bestStreak',0);
   $('playlists').innerHTML=PLAYLISTS.map(p=>`<button class="chip${p.id===S.playlist?' on':''}" data-pl="${p.id}" aria-pressed="${p.id===S.playlist}">${esc(p.name)}</button>`).join('');
   $('artist-field').style.display=S.playlist==='artist'?'flex':'none';
@@ -1997,7 +2008,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classLis
 
 // ---------- results ----------
 function results(){
-  store.set('save',null);const ot=$('res-teams');if(ot)ot.remove();
+  store.set('save',null);$('res-xp').style.display='none';const ot=$('res-teams');if(ot)ot.remove();
   const ranked=[...S.scores].sort((a,b)=>b.score-a.score);
   if(S.mode==='solo'){
     const p=S.scores[0];const best=store.get('best',0);const rec=p.score>best;
@@ -2122,7 +2133,7 @@ function medalsRound(p,L,r){if(!p||!r.pts)return;award('primeira');
   if(S.listenEnd&&performance.now()-S.listenEnd<2000)award('relampago');
   if(p.streak>=5)award('combo5');if(p.streak>=10)award('combo10');
   if(L.id==='insane'&&r.tOk&&r.aOk)award('ouro')}
-function medalsGame(p,won){if(!p)return;profGame(p);store.set('games',(store.get('games',0)||0)+1);
+function medalsGame(p,won){if(!p)return;profGame(p);const m0=Object.keys(medalsGot()).length;setTimeout(()=>xpPanel(xpGame(p,Object.keys(medalsGot()).length-m0)),0);store.set('games',(store.get('games',0)||0)+1);
   if(store.get('games',0)>=25)award('veterano');
   if(S.totalRounds>=10&&p.hits>=S.totalRounds)award('perfeito');
   if(p.score>=10000)award('p10k');if(p.score>=20000)award('p20k');
@@ -2132,6 +2143,34 @@ function medalsGame(p,won){if(!p)return;profGame(p);store.set('games',(store.get
 function renderMedals(){const got=medalsGot();const n=MEDALS.filter(m=>got[m.id]).length;
   $('medals-count').textContent=n+' / '+MEDALS.length;
   $('medals-grid').innerHTML=MEDALS.map(m=>`<div class="medal${got[m.id]?'':' off'}"><span class="ic"><span>${m.ic}</span></span><b>${esc(m.n)}</b><span>${esc(m.d)}</span></div>`).join('')}
+// ---------- levels and experience (kept on this device); levels unlock colour themes ----------
+const XP_TITLES=[[1,'Ouvinte'],[3,'Curioso'],[5,'Trauteador'],[8,'Afinado'],[12,'Melómano'],[16,'DJ de garagem'],[20,'Disco de ouro'],[25,'Disco de platina'],[30,'Lenda da rádio'],[40,'Mestre FORTY']];
+const ACCENTS=[{lv:1,n:'Lima',a:'#C4FF4D',b:'#58E9FF',on:'#0E0A24'},{lv:3,n:'Pôr do sol',a:'#FFB347',b:'#FF5C8A',on:'#1A0A14'},{lv:5,n:'Oceano',a:'#58E9FF',b:'#6F8BFF',on:'#0A1030'},{lv:8,n:'Rosa choque',a:'#FF7AD9',b:'#B58BFF',on:'#1A0A24'},
+  {lv:12,n:'Ouro',a:'#FFE03B',b:'#FFA94D',on:'#1A1240'},{lv:16,n:'Esmeralda',a:'#5BFF8F',b:'#00D1B2',on:'#06201A'},{lv:20,n:'Gelo',a:'#FFFFFF',b:'#9FE8FF',on:'#0E0A24'},{lv:25,n:'Lava',a:'#FF5C3B',b:'#FFD23B',on:'#1A0806'}];
+const xpNeed=l=>60+l*40;                               // XP to go from level l to l+1
+function xpLevel(xp){let l=1;while(xp>=xpNeed(l)){xp-=xpNeed(l);l++}return {l,cur:xp,need:xpNeed(l)}}
+const xpTitle=l=>XP_TITLES.filter(t=>l>=t[0]).pop()[1];
+function applyAccent(){const lv=xpLevel(store.get('xp',0)).l;let a=ACCENTS.find(x=>x.n===store.get('accent','Lima'))||ACCENTS[0];if(a.lv>lv)a=ACCENTS[0];
+  let el=$('acc-style');if(!el){el=document.createElement('style');el.id='acc-style';document.head.appendChild(el)}
+  el.textContent=`:root[data-xmas="0"]:not([data-theme="light"]){--accent:${a.a};--accent2:${a.b};--on-accent:${a.on}}`}
+// XP for one finished game: points, songs right, and a bonus for each new medal
+function xpGame(p,newMedals){if(!p)return null;const before=store.get('xp',0);
+  const gain=Math.round((p.score||0)/50+(p.hits||0)*8+(S.mode==='room'?15:0)+(newMedals||0)*40+10);
+  const after=before+gain;store.set('xp',after);const a=xpLevel(before),b=xpLevel(after);
+  return {gain,before:a,after:b,up:b.l>a.l,unlock:ACCENTS.filter(x=>x.lv>a.l&&x.lv<=b.l)}}
+function xpPanel(r){const box=$('res-xp');if(!r){box.style.display='none';return}box.style.display='flex';
+  const pct0=r.up?0:r.before.cur/r.before.need*100,pct1=r.after.cur/r.after.need*100;
+  box.innerHTML=`<div class="xp-top"><span class="xp-lv">${r.after.l}</span><span style="flex:1"><b>${r.up?'Subiste para o nível '+r.after.l+'!':'Nível '+r.after.l}</b><small>${esc(xpTitle(r.after.l))} · ${r.after.cur} / ${r.after.need} XP</small></span><span class="xp-gain">+${r.gain} XP</span></div>
+    <div class="xp-tr"><i id="xp-fill" style="width:${pct0}%"></i></div>${r.unlock.length?`<p class="xp-unl">🎨 Nova cor desbloqueada: <b>${r.unlock.map(x=>esc(x.n)).join(', ')}</b>. Escolhe-a no teu Perfil.</p>`:''}`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('xp-fill');if(f)f.style.width=pct1+'%'}));
+  if(r.up){setTimeout(()=>{toast('Nível '+r.after.l+'! '+xpTitle(r.after.l));vibrate([30,40,60]);confetti(120,innerWidth/2,innerHeight*.5)},900)}}
+function xpProfileHtml(){const x=store.get('xp',0),L=xpLevel(x),cur=store.get('accent','Lima');
+  return `<div class="glass xp-card"><div class="xp-top"><span class="xp-lv">${L.l}</span><span style="flex:1"><b>Nível ${L.l} · ${esc(xpTitle(L.l))}</b><small>${L.cur} / ${L.need} XP para o nível ${L.l+1}</small></span></div><div class="xp-tr"><i style="width:${L.cur/L.need*100}%"></i></div>
+   <span class="label" style="margin-top:6px">Cores da app</span><div class="acc-grid">${ACCENTS.map(a=>{const ok=L.l>=a.lv;return `<button class="acc${a.n===cur&&ok?' on':''}" data-acc="${esc(a.n)}" ${ok?'':'disabled'} aria-label="${esc(a.n)}"><i style="background:linear-gradient(135deg,${a.a},${a.b})"></i><span>${ok?esc(a.n):'Nível '+a.lv}</span></button>`}).join('')}</div>
+   <p class="muted" style="margin:0;font-size:12px">As cores aplicam-se no tema escuro, fora dos temas de Natal.</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b||b.disabled)return;store.set('accent',b.dataset.acc);applyAccent();vibrate(10);
+  document.querySelectorAll('[data-acc]').forEach(x=>x.classList.toggle('on',x===b))});
+applyAccent();
 // ---------- musical profile (kept on this device) ----------
 const profGet=()=>store.get('prof',null)||{dec:{},cat:{},fast:null,games:[],n:0,h:0};
 function profRound(p,r){if(!p||!S.played)return;const t=S.current;if(!t)return;const pr=profGet();const ok=!!(r.tOk||r.aOk);
@@ -2144,7 +2183,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 function profBars(obj,order,label){const rows=order.filter(k=>obj[k]).map(k=>{const[h,n]=obj[k];return `<div class="pf-row${n<3?' dim':''}"><span>${esc(label(k))}</span><span class="tr"><i style="width:${pct(h,n)}%"></i></span><span class="v">${pct(h,n)}%<small>${h} de ${n}</small></span></div>`});
   return rows.length?rows.join(''):'<p class="muted" style="margin:0;font-size:14px">Ainda sem dados.</p>'}
 function renderProf(){const pr=profGet(),B=$('prof-body');
-  if(!pr.n){B.innerHTML='<div class="glass" style="padding:20px;border-radius:24px"><b>Ainda não há dados.</b><p class="muted" style="margin:6px 0 0;font-size:14px;line-height:1.5">Joga a solo, em desafios ou numa sala online. A cada música, o FORTY aprende que décadas e estilos conheces melhor.</p></div>';return}
+  if(!pr.n){B.innerHTML=xpProfileHtml()+'<div style="height:14px"></div>'+'<div class="glass" style="padding:20px;border-radius:24px"><b>Ainda não há dados.</b><p class="muted" style="margin:6px 0 0;font-size:14px;line-height:1.5">Joga a solo, em desafios ou numa sala online. A cada música, o FORTY aprende que décadas e estilos conheces melhor.</p></div>';return}
   const decOrder=['Anos 60','Anos 70','Anos 80','Anos 90','Anos 2000','Anos 2010','Anos 2020','Anos 80 PT','Pimba','Natal','Festival','Filme','Verão'];Object.keys(pr.dec).forEach(k=>{if(!decOrder.includes(k))decOrder.push(k)});
   const cand=Object.entries(pr.dec).filter(([k,v])=>v[1]>=5).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]);
   const star=cand[0];const catName=id=>{const p=PLAYLISTS.find(x=>x.id===id);return p?p.name:id};
@@ -2152,7 +2191,7 @@ function renderProf(){const pr=profGet(),B=$('prof-body');
   const pts=g.map((x,i)=>[g.length>1?i/(g.length-1)*W:W/2,H-8-(x.s/mx)*(H-20)]);
   const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
   const best=g.length?g.reduce((a,x,i)=>x.s>g[a].s?i:a,0):0;
-  B.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+  B.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${xpProfileHtml()}
    <div class="pf-hero"><small>${star?'És especialista em':'Músicas acertadas'}</small><b>${star?esc(star[0]):pct(pr.h,pr.n)+'%'}</b><span>${star?pct(star[1][0],star[1][1])+'% de acertos ('+star[1][0]+' de '+star[1][1]+')':pr.h+' de '+pr.n+' músicas. Joga 5 músicas de uma década para descobrires a tua especialidade.'}</span></div>
    <div class="stats"><div class="glass stat"><span>Acertaste</span><b>${pr.h} de ${pr.n}</b></div><div class="glass stat"><span>Resposta mais rápida</span><b>${pr.fast?(pr.fast.ms/1000).toFixed(1).replace('.',',')+' s':'—'}</b>${pr.fast?`<span>${esc(pr.fast.t)} · ${esc(pr.fast.a)}</span>`:''}</div></div>
    <span class="label">Por década e estilo</span><div class="glass pf-bars" style="border-radius:22px">${profBars(pr.dec,decOrder,k=>k)}</div>
