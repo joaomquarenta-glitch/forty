@@ -82,6 +82,16 @@ body.inroom #rx-btn{display:block}
 .rxb .n{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#0E0A24}
 @keyframes rxUp{0%{transform:translateY(30px) scale(.6);opacity:0}12%{transform:translateY(0) scale(1.05);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-46vh);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rxb{animation:rxFade 3.2s forwards}@keyframes rxFade{0%,85%{opacity:1}100%{opacity:0}}}
+.chal-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:24px}
+.chal-hero h2{font-size:30px;font-weight:600;line-height:1.15;margin:0}
+.chal-score{display:flex;flex-direction:column;align-items:center;margin-top:10px}
+.chal-score b{font-size:56px;font-weight:700;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.chal-box{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px}
+.chal-box h3{margin:0;font-size:16px;font-weight:600}
+.chal-row{display:flex;align-items:center;gap:10px;font-size:15px}
+.chal-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chal-row.me{font-weight:700;color:var(--accent)}
+.chal-vs{font-size:20px;font-weight:700;text-align:center;line-height:1.3}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
 :root[data-xmas="1"] #snow{display:block}
 #xmas[aria-pressed="true"]{background:linear-gradient(140deg,var(--accent),var(--accent2));color:var(--on-accent);border-color:transparent}
@@ -312,7 +322,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Reações na sala · v62</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Desafios · v63</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -431,10 +441,24 @@ p{margin:0}
   <div class="lb" id="leaderboard"></div>
   <div class="stats" id="res-stats"></div>
   <div class="cab mini" id="res-hof" style="display:none"></div>
+  <div class="glass chal-box" id="res-chal" style="display:none"></div>
   <div class="row" style="margin-top:auto">
     <button class="btn ghost" id="res-home">Início</button>
     <button class="btn primary" id="res-again" style="flex:1.4">Jogar outra vez</button>
   </div>
+</section>
+
+<!-- CHALLENGE -->
+<section class="screen" id="s-chal">
+  <div class="topbar"><button class="icon-btn" id="chal-back" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="chal-hero">
+    <span class="label">Desafio</span>
+    <h2 id="chal-title">A carregar…</h2>
+    <p class="muted" id="chal-sub"></p>
+    <div class="chal-score"><span class="muted">Pontos a bater</span><b id="chal-pts">–</b></div>
+  </div>
+  <div class="glass chal-box" id="chal-list"></div>
+  <div class="row" style="margin-top:auto"><button class="btn primary" id="chal-go" style="flex:1" disabled>Aceitar desafio</button></div>
 </section>
 
 <!-- ROOM MENU -->
@@ -1290,7 +1314,7 @@ function startRound(){
   updateHeader();
   if(S.mode==='party'){$('answer').style.display='none';$('buzz-zone').style.display='none';renderBuzz()}
   else{$('answer').style.display='flex';$('answering').style.display='none'}
-  $('pause').style.display=S.mode==='room'?'none':'';$('room-wait').style.display='none';
+  $('pause').style.display=S.mode==='room'||S.challenge?'none':'';$('room-wait').style.display='none';
   saveGame(S.i);
   show('round');
   if(lyr)afterListen();
@@ -1553,7 +1577,7 @@ function results(){
     countUp($('res-big'),p.score,'');if(!p.score)$('res-big').textContent='0';
     $('leaderboard').innerHTML='';
     $('res-stats').innerHTML=`<div class="glass stat"><span>Acertos</span><b>${p.hits} / ${S.totalRounds}</b></div><div class="glass stat"><span>Maior sequência</span><b>${p.best}</b></div>`;
-    show('results');offerHof(p);if(rec&&p.score)setTimeout(()=>confetti(240),300);
+    show('results');offerHof(p);chOfferAfterGame();if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
   }else{
     $('res-sub').textContent=(S.mode==='room'?'Sala '+R.code:'Modo festa')+' · '+lvl().name+' · '+S.totalRounds+' rondas';
     $('res-title').textContent=ranked[0].score>0?ranked[0].name+' ganhou!':'Ninguém pontuou!';
@@ -1563,14 +1587,65 @@ function results(){
     $('leaderboard').innerHTML=ranked.map((p,i)=>`<div class="glass"><span class="muted" style="width:20px;font-weight:600">${i+1}</span><span class="swatch" style="background:${p.color};color:${p.color};width:12px;height:12px"></span><span class="nm">${esc(p.name)}</span><span class="muted" style="font-size:13px">${p.hits} ${p.hits===1?'acerto':'acertos'}</span><span class="sc">${fmt(p.score)}</span></div>`).join('');
     const bs=[...S.scores].sort((a,b)=>b.best-a.best)[0],bh=[...S.scores].sort((a,b)=>b.hits-a.hits)[0];
     $('res-stats').innerHTML=`<div class="glass stat"><span>Maior sequência</span><b style="font-size:16px">${esc(bs.name)} · ${bs.best}</b></div><div class="glass stat"><span>Mais acertos</span><b style="font-size:16px">${esc(bh.name)} · ${bh.hits}</b></div>`;
-    $('res-hof').style.display='none';
+    $('res-hof').style.display='none';$('res-chal').style.display='none';
     show('results');if(S.mode==='room'&&S.scores[S.me])offerHof(S.scores[S.me]);if(ranked[0].score>0)setTimeout(()=>confetti(240,innerWidth/2,innerHeight*.3),500);
   }
 }
-$('res-again').onclick=()=>{if(S.mode==='room'){leaveRoom();openRoomMenu();return}openLevels()};
-$('res-home').onclick=()=>{if(S.mode==='room')leaveRoom();renderHome();show('home')};
+// ---------- challenge a friend by link ----------
+const CH_ERR={nome:'O nome tem de ter 2 a 12 letras ou números.',muitos:'Já criaste muitos desafios. Espera um pouco.',musicas:'Este jogo não pode ser usado como desafio.',desafio:'Este desafio já não existe.',cheio:'Este desafio já tem jogadores demais.'};
+const chName=()=>store.get('hofName','')||store.get('roomName','')||'';
+function chAskName(box,label,go){box.innerHTML=`<h3>${esc(label)}</h3><label class="sr" for="ch-name">O teu nome</label><input class="input" id="ch-name" maxlength="12" placeholder="O teu nome" autocomplete="nickname"><button class="btn primary" id="ch-name-ok">Continuar</button>`;
+  const ok=()=>{const n=$('ch-name').value.trim().replace(/\s+/g,' ');if(n.length<2){toast('Escreve um nome com 2 letras ou mais');return}store.set('hofName',n);go(n)};
+  $('ch-name-ok').onclick=ok;$('ch-name').addEventListener('keydown',e=>{if(e.key==='Enter')ok()});$('ch-name').focus()}
+function chLink(code){return location.origin+location.pathname+'?desafio='+code}
+function chShareBox(box,code,score){const url=chLink(code);const text=`Desafio-te no FORTY! Fiz ${fmt(score)} pontos. Consegues bater?`;
+  box.innerHTML=`<h3>Desafio criado</h3><p class="muted" style="margin:0">Manda este link. O teu amigo ouve exatamente as mesmas músicas.</p><div class="row"><a class="btn primary" style="flex:1;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(text+' '+url)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" id="ch-share" style="flex:1">Partilhar</button></div>`;
+  $('ch-share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'FORTY',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado')}catch(e){toast(url)}}}
+async function chCreate(name){const box=$('res-chal');const p=S.scores[0];box.innerHTML='<p class="muted" style="margin:0">A criar o desafio…</p>';
+  try{const r=await rpc('forty_challenge_create',{p_token:hofToken(),p_name:name,p_level:S.level,p_label:selLabel(S.playlist,S.genre,S.artistQ).slice(0,40),p_category:hofCat(),p_tracks:S.tracks.map(slim),p_score:p.score,p_hits:p.hits});
+    if(!r.ok){if(r.error==='nome'){store.set('hofName','');chAskName(box,CH_ERR.nome,chCreate)}else box.innerHTML=`<p class="muted" style="margin:0">${esc(CH_ERR[r.error]||'Não foi possível criar o desafio.')}</p>`;return}
+    chShareBox(box,r.code,p.score)}catch(e){box.innerHTML='<p class="muted" style="margin:0">Sem ligação. Tenta outra vez.</p>'}}
+function chRows(plays){return plays.slice(0,10).map((x,i)=>`<div class="chal-row${x.me?' me':''}"><span class="muted" style="width:22px">${i+1}º</span><span class="nm">${esc(x.me?x.name+' (tu)':x.name)}</span><b>${fmt(x.score)}</b></div>`).join('')}
+function chOfferAfterGame(){const box=$('res-chal');
+  if(S.mode!=='solo'){box.style.display='none';return}box.style.display='flex';
+  if(S.challenge){chSubmit();return}
+  box.innerHTML=`<h3>Desafia um amigo</h3><p class="muted" style="margin:0">Ele joga as mesmas ${S.totalRounds} músicas e vê se te bate.</p><button class="btn primary" id="ch-make">Criar desafio</button>`;
+  $('ch-make').onclick=()=>{vibrate(10);const n=chName();if(n)chCreate(n);else chAskName(box,'Como te chamas?',chCreate)}}
+async function chSubmit(name){const box=$('res-chal'),c=S.challenge,p=S.scores[0];name=name||chName();
+  if(!name){chAskName(box,'Como te chamas? O teu amigo vai ver o teu nome.',chSubmit);return}
+  box.innerHTML='<p class="muted" style="margin:0">A comparar resultados…</p>';
+  try{const r=await rpc('forty_challenge_play',{p_code:c.code,p_token:hofToken(),p_name:name,p_score:p.score,p_hits:p.hits});
+    if(!r.ok){if(r.error==='nome'){store.set('hofName','');chAskName(box,CH_ERR.nome,chSubmit)}else box.innerHTML=`<p class="muted" style="margin:0">${esc(CH_ERR[r.error]||'Não foi possível guardar.')}</p>`;return}
+    const d=p.score-c.score;
+    const vs=c.mine?'O teu próprio desafio':d>0?`Ganhaste a ${esc(c.creator)} por ${fmt(d)} pontos! 🏆`:d<0?`${esc(c.creator)} ganhou por ${fmt(-d)} pontos`:'Empate!';
+    box.innerHTML=`<p class="chal-vs">${vs}</p>${r.played&&!c.mine&&c.played?'<p class="muted" style="margin:0;text-align:center">Já tinhas jogado este desafio. Conta só a primeira vez.</p>':''}<h3>Classificação do desafio</h3>${chRows(r.plays)}<button class="btn ghost" id="ch-again">Desafiar outro amigo com estas músicas</button>`;
+    if(d>0&&!c.mine)setTimeout(()=>confetti(200),300);
+    $('ch-again').onclick=()=>chShareBox(box,c.code,c.score);
+  }catch(e){box.innerHTML='<p class="muted" style="margin:0">Sem ligação. O resultado do desafio não foi guardado.</p>'}}
+async function openChallenge(code){show('chal');S.challenge=null;$('chal-go').disabled=true;$('chal-title').textContent='A carregar…';$('chal-sub').textContent='';$('chal-pts').textContent='–';$('chal-list').style.display='none';
+  try{const c=await rpc('forty_challenge_get',{p_code:code,p_token:hofToken()});
+    if(!c.ok){$('chal-title').textContent='Desafio não encontrado';$('chal-sub').textContent='Confirma o link que te mandaram.';return}
+    S.challenge=c;const L=LEVELS.find(l=>l.id===c.level);const covers=c.tracks.some(t=>t._orig);
+    $('chal-title').textContent=c.mine?'O teu desafio':c.creator+' desafia-te!';
+    $('chal-sub').textContent=[c.label,covers?'Covers':(L?L.name:''),c.total+' músicas'].filter(Boolean).join(' · ');
+    $('chal-pts').textContent=fmt(c.score);
+    if(c.plays.length>1){$('chal-list').style.display='flex';$('chal-list').innerHTML='<h3>Quem já jogou</h3>'+chRows(c.plays)}
+    $('chal-go').textContent=c.played?'Jogar outra vez (não conta)':'Aceitar desafio';$('chal-go').disabled=false;
+  }catch(e){$('chal-title').textContent='Sem ligação';$('chal-sub').textContent='Verifica a internet e tenta outra vez.'}}
+$('chal-go').onclick=async()=>{const c=S.challenge;if(!c)return;vibrate(10);
+  Object.assign(S,{mode:'solo',level:c.level,playlist:PLAYLISTS.some(p=>p.id===c.category)?c.category:S.playlist,tracks:c.tracks.map(t=>({...t})),i:0,totalRounds:c.tracks.length});
+  S.scores=[{name:'Tu',color:COLORS[0],score:0,hits:0,streak:0,best:0}];
+  show('loading');$('loading-msg').textContent='A preparar o desafio…';$('loading-back').style.display='none';
+  try{audio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';audio.play().catch(()=>{})}catch(e){}
+  await Promise.allSettled(S.tracks.map(async t=>{if(!t.id)return;const r=await dz('/track/'+t.id);if(r&&r.preview)t.preview=r.preview}));
+  startRound()};
+$('chal-back').onclick=()=>{S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}renderHome();show('home')};
+$('res-again').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}if(S.mode==='room'){leaveRoom();openRoomMenu();return}openLevels()};
+$('res-home').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}if(S.mode==='room')leaveRoom();renderHome();show('home')};
 
 renderHome();moodFor('home');
+try{const d=new URLSearchParams(location.search).get('desafio');if(d&&/^[A-Za-z0-9]{6}$/.test(d))openChallenge(d.toUpperCase())}catch(e){}
 try{const q=new URLSearchParams(location.search).get('sala');if(q&&/^[A-Za-z]{4}$/.test(q))openRoomMenu(q.toUpperCase())}catch(e){}
 // ---------- update: compare with the version online and reload if there is a newer one ----------
 async function checkUpdate(manual){
