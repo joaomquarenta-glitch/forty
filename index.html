@@ -102,6 +102,7 @@ body.tvmode .rxb{zoom:1.9}
 .tv-eq{display:flex;align-items:flex-end;justify-content:center;gap:1.4vh;height:34vh}
 .tv-eq span{width:4.2vh;border-radius:2vh;background:linear-gradient(to top,var(--accent),var(--accent2));height:12%;transition:height .4s}
 .tv-eq.on span{animation:tvEq 1s ease-in-out infinite alternate}
+.tv-eq.live span{animation:none!important;transition:height .06s linear}
 @keyframes tvEq{0%{height:14%}100%{height:100%}}
 .tv-bar{height:1.4vh;border-radius:1vh;background:var(--glass2);overflow:hidden}
 .tv-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:1vh}
@@ -391,7 +392,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Voz · v67</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Som real · v68</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -763,7 +764,7 @@ function drawBg(dt){
   bgx.globalCompositeOperation=theme()==='light'?'multiply':'lighter';
   const blobs=[[G.mood.a,.25+.18*Math.sin(t*.21),.22+.12*Math.cos(t*.17),.75],[G.mood.b,.78+.15*Math.cos(t*.19),.35+.2*Math.sin(t*.23),.7],[G.mood.c,.4+.25*Math.sin(t*.13+2),.82+.1*Math.cos(t*.29),.8],[G.mood.a,.85+.1*Math.sin(t*.31+1),.9+.08*Math.cos(t*.2),.5]];
   for(const[c,x,y,r]of blobs){
-    const R=Math.max(w,h)*r*(1+e*.25);const g=bgx.createRadialGradient(x*w,y*h,0,x*w,y*h,R);
+    const R=Math.max(w,h)*r*(1+e*.2+(G.bass||0)*.22);const g=bgx.createRadialGradient(x*w,y*h,0,x*w,y*h,R);
     g.addColorStop(0,rgba(c,theme()==='light'?.9:.55+e*.25));g.addColorStop(1,rgba(c,0));bgx.fillStyle=g;bgx.fillRect(0,0,w,h);
   }
 }
@@ -775,12 +776,13 @@ function drawViz(dt){
   G.progress=lerp(G.progress,G.progressTarget,1-Math.pow(.0001,dt));
   const col=G.color,r0=74*DPR,n=96,t=G.t;
   // halo
-  const hg=vx.createRadialGradient(cx,cy,r0*.8,cx,cy,r0*1.9);hg.addColorStop(0,rgba(col,.22+G.energy*.35));hg.addColorStop(1,rgba(col,0));vx.fillStyle=hg;vx.beginPath();vx.arc(cx,cy,r0*1.9,0,Math.PI*2);vx.fill();
+  const hg=vx.createRadialGradient(cx,cy,r0*.8,cx,cy,r0*1.9);hg.addColorStop(0,rgba(col,.22+G.energy*.3+(G.bass||0)*.35+G.kick*.2));hg.addColorStop(1,rgba(col,0));vx.fillStyle=hg;vx.beginPath();vx.arc(cx,cy,r0*1.9,0,Math.PI*2);vx.fill();
   // radial bars
   vx.lineCap='round';vx.lineWidth=2.6*DPR;
   for(let i=0;i<n;i++){
     const a=i/n*Math.PI*2-Math.PI/2;
-    const amp=(.15+.85*G.energy)*(0.35+0.65*Math.abs(noise(i*.35+t*6)))*(1+.4*Math.sin(t*9+i));
+    const sb=G.live?G.live.b[Math.min(NB-1,Math.round(Math.abs((i/n)*2-1)*(NB-1)*.92))]/255:-1;
+    const amp=sb>=0?(.08+1.05*sb*sb+G.kick*.15):(.15+.85*G.energy)*(0.35+0.65*Math.abs(noise(i*.35+t*6)))*(1+.4*Math.sin(t*9+i));
     const len=(6+40*amp)*DPR;const r1=r0+10*DPR;
     const on=i/n<=G.progress;
     vx.strokeStyle=on?rgba(col,.95):rgba(theme()==='light'?[23,17,46]:[255,255,255],.18);
@@ -836,7 +838,13 @@ function drawSnow(dt){
 }
 function loop(now){
   const dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;
-  G.energy=lerp(G.energy,G.playing?1:0,1-Math.pow(.001,dt));
+  G.live=null;
+  if(G.playing&&S.current&&S.current._spec&&!audio.paused){const sp=specAt(S.current,audio.currentTime);if(sp){G.live=sp;beatTick(S.current,audio.currentTime)}}
+  if(document.body.classList.contains('tvmode')&&TV.track&&!TV.audio.paused){const sp=specAt(TV.track,TV.audio.currentTime);if(sp){G.live=sp;G.tvLive=sp}}else G.tvLive=null;
+  G.kick=Math.max(0,(G.kick||0)-dt*4);
+  G.energy=lerp(G.energy,G.live?Math.min(1,.25+G.live.loud*1.3+G.kick*.3):G.playing?1:0,1-Math.pow(G.live?.000001:.001,dt));
+  G.bass=lerp(G.bass||0,G.live?G.live.bass:0,1-Math.pow(.00001,dt));
+  if(G.tvLive)tvEqDraw(G.tvLive);
   drawBg(dt);drawSnow(dt);drawViz(dt);drawDisc();drawFx(dt);
   if($('fps').classList.contains('on')){fpsAcc+=dt;fpsN++;if(fpsAcc>=.5){$('fps').textContent=Math.round(fpsN/fpsAcc)+' fps';fpsAcc=0;fpsN=0}}
   requestAnimationFrame(loop);
@@ -1316,6 +1324,7 @@ async function tvPoll(){const code=TV.code;if(!code)return;
   try{const st=await rpc('forty_room_tv',{p_code:code});if(TV.code!==code)return;
     if(!st.ok){toast('A sala terminou');tvStop(true);return}tvApply(st)}catch(e){}
   if(TV.code===code)TV.timer=setTimeout(tvPoll,1000)}
+function tvEqDraw(sp){const q=document.querySelector('.tv-eq');if(!q)return;if(!q.classList.contains('live')){q.classList.add('live')}const k=q.children;for(let i=0;i<k.length;i++){const v=sp.b[Math.min(NB-1,Math.round(i/(k.length-1)*(NB-1)*.9))]/255;k[i].style.height=(8+92*v*v)+'%'}}
 function tvSilence(){clearTimeout(TV.stopT);cancelAnimationFrame(TV.raf);try{TV.audio.pause()}catch(e){}const q=document.querySelector('.tv-eq');if(q)q.classList.remove('on')}
 const tvChips=(ps,round)=>ps.map(p=>`<span class="tv-chip${round!=null&&p.last_round>=round?' ok':''}"><i style="background:${COLORS[p.seat%COLORS.length]}"></i>${esc(p.name)}</span>`).join('');
 function tvApply(st){
@@ -1357,7 +1366,7 @@ function tvPlay(st,m,L){const t=st.tracks[st.round];TV.heard=false;
    <div class="tv-bar"><i id="tv-prog"></i></div>
    <div class="tv-chips" id="tv-players" style="justify-content:center"></div></div>`;
   if(!t||!t.preview)return;
-  TV.audio.src=t.preview;TV.audio.load();TV.audio.volume=1;if(singFirst(t)&&t._start==null)findChorus(t);
+  TV.audio.src=t.preview;TV.audio.load();TV.audio.volume=1;if(singFirst(t)&&t._start==null)findChorus(t);TV.track=t;analyze(t);
   const at=Date.parse(st.round_at),r=st.round;
   const tick=()=>{if(TV.key!=='play:'+r)return;const left=Math.ceil((at-(Date.now()+TV.offset))/1000);
     if(left>0){$('tv-msg').textContent='Começa em '+left;TV.stopT=setTimeout(tick,250);return}
@@ -1370,7 +1379,7 @@ function tvPlay(st,m,L){const t=st.tracks[st.round];TV.heard=false;
   tick()}
 function tvRows(ps,round){const all=[...ps].sort((a,b)=>b.score-a.score).slice(0,8);
   return all.map((p,i)=>`<div class="tv-row${i===0&&p.score>0?' first':''}"><span class="rk">${i+1}</span><i style="width:1.8vh;height:1.8vh;border-radius:50%;background:${COLORS[p.seat%COLORS.length]}"></i><span class="nm">${esc(p.name)}</span><span class="pl">${round!=null&&p.last_round===round&&p.last_pts?'+'+fmt(p.last_pts):''}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}
-function tvReveal(st,m){const t=st.tracks[st.round]||{artist:{}};const src=hiRes(t.album&&t.album.cover_xl,1000)||(t.album&&t.album.cover_xl)||t.artist.picture_xl||'';
+function tvReveal(st,m){TV.track=null;const t=st.tracks[st.round]||{artist:{}};const src=hiRes(t.album&&t.album.cover_xl,1000)||(t.album&&t.album.cover_xl)||t.artist.picture_xl||'';
   const title=t.title_short||t.title||'',art=t._orig||t.artist.name||'';
   m.innerHTML=`<div class="tv-split" style="display:flex;gap:4vw;align-items:center;flex:1;min-height:0">
    <div class="tv-col" style="align-items:flex-start"><img class="tv-cover" alt="" src="${esc(src)}">
@@ -1490,7 +1499,7 @@ $('pause').onclick=()=>{stopAudio();saveGame(S.i);renderHome();show('home');toas
 function startRound(){
   stopAudio();stopClock();
   const t=S.tracks[S.i];S.current=t;S.secs=lvl().secs;S.extra=false;S.played=false;S.locked=[];S.answerer=S.mode==='solo'?0:-1;S.listenEnd=0;
-  audio.src=t.preview;audio.load();preload(t);if(singFirst(t)&&t._start==null)findChorus(t);
+  audio.src=t.preview;audio.load();preload(t);if(singFirst(t)&&t._start==null)findChorus(t);analyze(t);beatPrev=-1;
   const L=lvl();G.color=hex(L.color);G.progress=0;G.progressTarget=0;
   $('r-num').textContent=(S.i+1)+' / '+S.totalRounds;
   $('r-level').textContent=L.name+' · '+L.secs+'s';$('r-level').style.background=L.color;
@@ -1537,13 +1546,39 @@ function playSnippet(){
   };
   if(p&&p.then)p.then(begin).catch(()=>{toast('Não consegui tocar o excerto. Carrega outra vez.');$('play-lbl').textContent='Tocar';$('play').classList.add('big')});else begin();
 }
+// ---------- real sound analysis: decode the preview once, precompute a spectrum per 23 ms and the beats ----------
+const BUFS=new Map();
+function getBuf(t){const u=t&&t.preview;if(!u)return Promise.reject();if(BUFS.has(u))return BUFS.get(u);
+  const pr=(async()=>{const buf=await (await fetch(u)).arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+    try{return await new Promise((ok,ko)=>{const p=ac.decodeAudioData(buf,ok,ko);if(p&&p.then)p.then(ok,ko)})}finally{ac.close&&ac.close()}})();
+  BUFS.set(u,pr);if(BUFS.size>6)BUFS.delete(BUFS.keys().next().value);pr.catch(()=>BUFS.delete(u));return pr}
+const NB=32,FFT=1024;
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const k=i+j,l=k+len/2,tr=re[l]*cr-im[l]*ci,ti=re[l]*ci+im[l]*cr;re[l]=re[k]-tr;im[l]=im[k]-ti;re[k]+=tr;im[k]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+async function analyze(t){if(!t||t._spec||t._specP)return t&&t._specP;
+  t._specP=(async()=>{try{const a=await getBuf(t);const ch=a.getChannelData(0),sr=a.sampleRate,hop=1024,nf=Math.floor((ch.length-FFT)/hop);if(nf<10)return;
+    const spec=new Uint8Array(nf*NB),loud=new Float32Array(nf),bass=new Float32Array(nf);
+    const edges=Array.from({length:NB+1},(_,i)=>Math.max(1,Math.round(Math.pow(2,Math.log2(40)+i/NB*(Math.log2(14000)-Math.log2(40)))*FFT/sr)));
+    const win=Float32Array.from({length:FFT},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(FFT-1)));const re=new Float32Array(FFT),im=new Float32Array(FFT);let mx=1e-9;const raw=new Float32Array(nf*NB);
+    for(let f=0;f<nf;f++){const o=f*hop;for(let i=0;i<FFT;i++){re[i]=ch[o+i]*win[i];im[i]=0}fft(re,im);
+      for(let b=0;b<NB;b++){let e=0;const lo=edges[b],hi=Math.max(lo+1,edges[b+1]);for(let k=lo;k<hi&&k<FFT/2;k++)e+=Math.hypot(re[k],im[k]);e=Math.log1p(e/(hi-lo));raw[f*NB+b]=e;if(e>mx)mx=e}
+      if(f%200===199)await new Promise(z=>setTimeout(z,0))}
+    for(let f=0;f<nf;f++){let L=0,B=0;for(let b=0;b<NB;b++){const v=Math.min(1,raw[f*NB+b]/mx);spec[f*NB+b]=v*255;L+=v;if(b<5)B+=v}loud[f]=L/NB;bass[f]=B/5}
+    // beats: bass rises well above its recent average, at least 280 ms apart
+    const beats=[];let last=-1;for(let f=8;f<nf;f++){let m=0;for(let k=f-8;k<f;k++)m+=bass[k];m/=8;const fl=bass[f]-bass[f-1];
+      if(fl>.04&&bass[f]>m*1.12&&bass[f]>.35&&(last<0||(f-last)*hop/sr>.28)){beats.push(f*hop/sr);last=f}}
+    t._spec={spec,loud,bass,beats,fps:sr/hop,nf}}catch(e){}})();return t._specP}
+// spectrum of track t at time sec (0..1 per band), or null
+function specAt(t,sec){const A=t&&t._spec;if(!A)return null;const f=Math.min(A.nf-1,Math.max(0,Math.floor(sec*A.fps)));return {b:A.spec.subarray(f*NB,f*NB+NB),loud:A.loud[f],bass:A.bass[f]}}
+// haptics on the beat while the excerpt plays (the phone vibrates; settings can turn it off)
+let beatPrev=-1;
+function beatTick(t,sec){const A=t&&t._spec;if(!A||!store.get('beatVib',true)){beatPrev=sec;return}
+  if(beatPrev>=0&&sec>beatPrev&&sec-beatPrev<.3){for(const b of A.beats){if(b>beatPrev&&b<=sec){vibrate(14);G.kick=1;break}}}beatPrev=sec}
 // find the loudest 10 s of the 30 s preview: in most songs that is the chorus, with the voice
 const singFirst=t=>!!(t&&(t._orig||t._decade==='Pimba'||t._decade==='Natal'));
 async function findChorus(t){
   try{
-    const buf=await (await fetch(t.preview)).arrayBuffer();
-    const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
-    const a=await new Promise((ok,ko)=>{const p=ac.decodeAudioData(buf,ok,ko);if(p&&p.then)p.then(ok,ko)});ac.close&&ac.close();
+    const a=await getBuf(t);
     const ch=a.getChannelData(0),sr=a.sampleRate,secs=Math.floor(a.duration);if(secs<12)return;
     const rms=[];for(let s0=0;s0<secs;s0++){let e=0;const i0=s0*sr,i1=Math.min(ch.length,i0+sr);for(let i=i0;i<i1;i+=4)e+=ch[i]*ch[i];rms.push(e)}
     let best=0,bestE=-1;for(let s0=0;s0+10<=secs;s0++){const e=rms.slice(s0,s0+10).reduce((x,y)=>x+y,0);if(e>bestE){bestE=e;best=s0}}
