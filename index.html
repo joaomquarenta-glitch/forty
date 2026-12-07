@@ -392,7 +392,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Som real · v68</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Sala instantânea · v69</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -1176,8 +1176,26 @@ const HOF_COLORS=['#FFE03B','#FFA53B','#FF5C5C','#FF7AD9','#B98BFF','#58E9FF','#
 async function rpc(fn,body){
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
   try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:ctl.signal});
-    if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(to)}
+    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();
+    if(/^forty_room_(answer|host|join|react)$/.test(fn)&&body&&body.p_code)LIVE.ping(body.p_code);
+    return j}finally{clearTimeout(to)}
 }
+// ---------- instant rooms: Supabase Realtime broadcast. Whoever changes the room tells the others, who then read the new state at once.
+// Polling stays as a safety net (slower while the live link is up).
+const LIVE={ws:null,topic:null,code:null,ok:false,ref:0,hb:null,retry:null,on:null,
+  url(){return SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0'},
+  send(o){try{if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))}catch(e){}},
+  join(code,on){code=code.toUpperCase();this.on=on;if(this.code===code&&this.ws)return;this.leave();this.code=code;this.topic='realtime:forty-'+code;this.open()},
+  open(){if(!this.code||!window.WebSocket)return;let ws;try{ws=new WebSocket(this.url())}catch(e){return}this.ws=ws;this.ok=false;
+    ws.onopen=()=>{this.send({topic:this.topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}},ref:String(++this.ref),join_ref:'1'});
+      clearInterval(this.hb);this.hb=setInterval(()=>this.send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++this.ref)}),25000)};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.topic===this.topic&&m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')this.ok=true;
+      if(m.topic===this.topic&&m.event==='broadcast'&&this.on)this.on(m.payload&&m.payload.payload)};
+    ws.onclose=()=>{this.ok=false;clearInterval(this.hb);if(this.ws===ws&&this.code){clearTimeout(this.retry);this.retry=setTimeout(()=>{if(this.ws===ws)this.open()},3000)}}},
+  ping(code){if(!this.ok||!code||code.toUpperCase()!==this.code)return;this.send({topic:this.topic,event:'broadcast',payload:{type:'broadcast',event:'ping',payload:{t:Date.now()}},ref:String(++this.ref),join_ref:'1'})},
+  leave(){const ws=this.ws;this.ws=null;this.code=null;this.ok=false;clearInterval(this.hb);clearTimeout(this.retry);try{ws&&ws.close()}catch(e){}}
+};
 function hofToken(){let t=store.get('hofToken',null);if(!t){t=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));store.set('hofToken',t)}return t}
 const ord=n=>n+'º';
 const HOF_SHORT={mix:'Todas',covers:'Covers',artist:'Artista',top:'Top do momento'};
@@ -1267,9 +1285,9 @@ function enterRoom(code){
   S.mode='room';S.lastResult=null;
   try{history.replaceState(null,'',location.pathname+'?sala='+code)}catch(e){}
   $('lobby-code').textContent=code;$('lobby-players').innerHTML='';$('lobby-wait').textContent='A ligar…';$('lobby-start').style.display='none';
-  show('lobby');clearTimeout(R.timer);pollRoom();
+  show('lobby');clearTimeout(R.timer);pollRoom();LIVE.join(code,()=>{clearTimeout(R.liveT);R.liveT=setTimeout(pollRoom,60)});
 }
-function leaveRoom(){R.seen={};R.tv=false;R.tvSeen=false;audio.muted=false;document.body.classList.remove('inroom');clearTimeout(R.timer);clearTimeout(R.auto);R.code=null;S.mode='solo';stopAudio();try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function leaveRoom(){LIVE.leave();R.seen={};R.tv=false;R.tvSeen=false;audio.muted=false;document.body.classList.remove('inroom');clearTimeout(R.timer);clearTimeout(R.auto);R.code=null;S.mode='solo';stopAudio();try{history.replaceState(null,'',location.pathname)}catch(e){}}
 $('lobby-leave').onclick=()=>{leaveRoom();renderHome();show('home')};
 $('lobby-share').onclick=async()=>{
   const url=location.origin+location.pathname+'?sala='+R.code;const text='Entra na minha sala do FORTY com o código '+R.code;
@@ -1316,14 +1334,14 @@ $('tv-go').onclick=async()=>{const code=$('tv-code').value.trim().toUpperCase();
     tvStart(code,st)}catch(e){toast('Sem ligação. Tenta outra vez.')}finally{$('tv-go').disabled=false}};
 $('tv-exit').onclick=()=>tvStop(true);
 function tvStart(code,st){Object.assign(TV,{code,phase:'',round:-1,key:''});R.seen={};document.body.classList.add('tvmode');
-  try{history.replaceState(null,'',location.pathname+'?tv='+code)}catch(e){}tvApply(st);clearTimeout(TV.timer);TV.timer=setTimeout(tvPoll,1000)}
-function tvStop(home){clearTimeout(TV.timer);tvSilence();TV.code=null;document.body.classList.remove('tvmode');try{TV.lock&&TV.lock.release()}catch(e){}TV.lock=null;
+  try{history.replaceState(null,'',location.pathname+'?tv='+code)}catch(e){}tvApply(st);clearTimeout(TV.timer);TV.timer=setTimeout(tvPoll,1000);LIVE.join(code,()=>{clearTimeout(TV.liveT);TV.liveT=setTimeout(tvPoll,60)})}
+function tvStop(home){LIVE.leave();clearTimeout(TV.timer);tvSilence();TV.code=null;document.body.classList.remove('tvmode');try{TV.lock&&TV.lock.release()}catch(e){}TV.lock=null;
   try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(home){renderHome();show('home')}}
-async function tvPoll(){const code=TV.code;if(!code)return;
+async function tvPoll(){clearTimeout(TV.timer);const code=TV.code;if(!code)return;
   try{const st=await rpc('forty_room_tv',{p_code:code});if(TV.code!==code)return;
     if(!st.ok){toast('A sala terminou');tvStop(true);return}tvApply(st)}catch(e){}
-  if(TV.code===code)TV.timer=setTimeout(tvPoll,1000)}
+  if(TV.code===code)TV.timer=setTimeout(tvPoll,LIVE.ok?2500:1000)}
 function tvEqDraw(sp){const q=document.querySelector('.tv-eq');if(!q)return;if(!q.classList.contains('live')){q.classList.add('live')}const k=q.children;for(let i=0;i<k.length;i++){const v=sp.b[Math.min(NB-1,Math.round(i/(k.length-1)*(NB-1)*.9))]/255;k[i].style.height=(8+92*v*v)+'%'}}
 function tvSilence(){clearTimeout(TV.stopT);cancelAnimationFrame(TV.raf);try{TV.audio.pause()}catch(e){}const q=document.querySelector('.tv-eq');if(q)q.classList.remove('on')}
 const tvChips=(ps,round)=>ps.map(p=>`<span class="tv-chip${round!=null&&p.last_round>=round?' ok':''}"><i style="background:${COLORS[p.seat%COLORS.length]}"></i>${esc(p.name)}</span>`).join('');
@@ -1393,13 +1411,14 @@ function tvDone(st,m){const all=[...(st.players||[])].sort((a,b)=>b.score-a.scor
    ${all.length>3?`<div class="tv-chips" style="justify-content:center">${all.slice(3).map((p,i)=>`<span class="tv-chip">${i+4}º ${esc(p.name)} · ${fmt(p.score)}</span>`).join('')}</div>`:''}</div>`;
   if(st.phase==='done'&&all.length)setTimeout(()=>confetti(220),300)}
 async function pollRoom(){
-  clearTimeout(R.timer);const code=R.code;if(!code)return;
+  clearTimeout(R.timer);const code=R.code;if(!code)return;if(R.polling){R.again=true;return}R.polling=true;
   try{const st=await rpc('forty_room_state',{p_code:code,p_token:hofToken()});
     if(R.code!==code)return;
     if(!st.ok){toast(ROOM_ERR[st.error]||'A sala terminou');leaveRoom();renderHome();show('home');return}
     applyRoom(st);
-  }catch(e){}
-  if(R.code===code&&!R.done)R.timer=setTimeout(pollRoom,screen==='lobby'?1500:1000);
+  }catch(e){}finally{R.polling=false}
+  if(R.again){R.again=false;if(R.code===code)return pollRoom()}
+  if(R.code===code&&!R.done)R.timer=setTimeout(pollRoom,LIVE.ok?(screen==='lobby'?3000:2500):(screen==='lobby'?1500:1000));
 }
 function applyRoom(st){
   R.host=st.host;R.offset=Date.parse(st.now)-Date.now();
