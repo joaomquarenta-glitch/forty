@@ -197,6 +197,20 @@ p{margin:0}
 .stat{display:flex;flex-direction:column;gap:3px;padding:14px 16px}
 .stat b{font-family:Sora,sans-serif;font-weight:600;font-size:20px}
 .stat span{font-size:12px;color:var(--muted)}
+.pf-hero{padding:20px;border-radius:24px;background:linear-gradient(135deg,rgba(196,255,77,.22),rgba(88,233,255,.16));border:1px solid var(--edge)}
+.pf-hero small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pf-hero b{display:block;font-family:Sora,sans-serif;font-size:28px;font-weight:600;margin-top:4px}
+.pf-hero span{font-size:14px;color:var(--muted)}
+.pf-bars{display:flex;flex-direction:column;gap:10px;padding:16px}
+.pf-row{display:grid;grid-template-columns:92px 1fr 64px;align-items:center;gap:10px;font-size:14px}
+.pf-row .tr{height:12px;border-radius:6px;background:var(--glass2);overflow:hidden}
+.pf-row .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:left;animation:pfGrow .9s cubic-bezier(.2,.9,.25,1) both}
+.pf-row .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pf-row .v small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.pf-row.dim{opacity:.45}
+@keyframes pfGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pf-spark{padding:16px}
+.pf-spark svg{width:100%;height:110px;display:block;overflow:visible}
 .btn.resume{height:auto;min-height:64px;padding:12px 20px;justify-content:flex-start;gap:14px;border:1.5px solid var(--accent);color:var(--text,inherit)}.btn.resume small{font-size:13px;font-weight:500;opacity:.75}
 .px{font-family:'Press Start 2P',ui-monospace,monospace;letter-spacing:1px}
 .arcade-btn{background:#07060F;color:#FFE03B;border:2px solid #FFE03B;box-shadow:0 0 18px -4px #FFE03B,inset 0 0 14px -6px #FFE03B;font-family:'Press Start 2P',monospace;font-size:13px;gap:12px}
@@ -401,13 +415,13 @@ p{margin:0}
     <button class="btn outline" id="go-tv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Modo TV</button>
   </div>
   <button class="btn arcade-btn" id="go-hof"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg><span>Recordes</span></button>
-  <button class="btn outline" id="go-medals"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500"></span></button>
+  <div style="display:flex;gap:10px"><button class="btn outline" id="go-prof" style="flex:1"><span aria-hidden="true" style="font-size:20px">📊</span>Perfil</button><button class="btn outline" id="go-medals" style="flex:1.25"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button></div>
   <div class="stats" style="margin-top:auto">
     <div class="glass stat"><span>Melhor pontuação</span><b id="best-score">0</b></div>
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Joker e pistas · v70</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Perfil musical · v71</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -545,6 +559,13 @@ p{margin:0}
   <h2 style="font-size:30px;font-weight:600;margin:0">Medalhas</h2>
   <p class="muted" style="margin:-10px 0 0">Ganhas a jogar a solo, em desafios e nas salas online. Ficam guardadas neste aparelho.</p>
   <div class="medals" id="medals-grid"></div>
+</section>
+
+<!-- PROFILE -->
+<section class="screen" id="s-prof">
+  <div class="topbar"><button class="icon-btn back" data-to="home" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span style="width:44px"></span></div>
+  <h2 style="font-size:30px;font-weight:600;margin:0">O teu perfil musical</h2>
+  <div id="prof-body"></div>
 </section>
 
 <!-- CHALLENGE -->
@@ -1793,7 +1814,7 @@ function evaluate(gaveUp){
     p.score+=pts;
   }
   S.lastResult={tOk,aOk,lOk,pts,base,parts,calc,who,gaveUp};
-  if(S.mode==='solo'||S.mode==='room')medalsRound(p,L,S.lastResult);
+  if(S.mode==='solo'||S.mode==='room'){medalsRound(p,L,S.lastResult);profRound(p,S.lastResult)}
   if(S.mode==='party'&&gaveUp)S.scores.forEach(s=>s.streak=0);
   if(S.mode==='room'){S.lastResult.round=S.i;sendRoomAnswer();return}
   reveal();
@@ -1987,7 +2008,7 @@ function medalsRound(p,L,r){if(!p||!r.pts)return;award('primeira');
   if(S.listenEnd&&performance.now()-S.listenEnd<2000)award('relampago');
   if(p.streak>=5)award('combo5');if(p.streak>=10)award('combo10');
   if(L.id==='insane'&&r.tOk&&r.aOk)award('ouro')}
-function medalsGame(p,won){if(!p)return;store.set('games',(store.get('games',0)||0)+1);
+function medalsGame(p,won){if(!p)return;profGame(p);store.set('games',(store.get('games',0)||0)+1);
   if(store.get('games',0)>=25)award('veterano');
   if(S.totalRounds>=10&&p.hits>=S.totalRounds)award('perfeito');
   if(p.score>=10000)award('p10k');if(p.score>=20000)award('p20k');
@@ -1997,6 +2018,34 @@ function medalsGame(p,won){if(!p)return;store.set('games',(store.get('games',0)|
 function renderMedals(){const got=medalsGot();const n=MEDALS.filter(m=>got[m.id]).length;
   $('medals-count').textContent=n+' / '+MEDALS.length;
   $('medals-grid').innerHTML=MEDALS.map(m=>`<div class="medal${got[m.id]?'':' off'}"><span class="ic"><span>${m.ic}</span></span><b>${esc(m.n)}</b><span>${esc(m.d)}</span></div>`).join('')}
+// ---------- musical profile (kept on this device) ----------
+const profGet=()=>store.get('prof',null)||{dec:{},cat:{},fast:null,games:[],n:0,h:0};
+function profRound(p,r){if(!p||!S.played)return;const t=S.current;if(!t)return;const pr=profGet();const ok=!!(r.tOk||r.aOk);
+  const d=t._decade?String(t._decade):null;if(d){pr.dec[d]=pr.dec[d]||[0,0];pr.dec[d][1]++;if(ok)pr.dec[d][0]++}
+  const c=hofCat();pr.cat[c]=pr.cat[c]||[0,0];pr.cat[c][1]++;if(ok)pr.cat[c][0]++;pr.n++;if(ok)pr.h++;
+  if(r.tOk&&r.aOk&&S.listenEnd){const ms=performance.now()-S.listenEnd;if(ms>300&&(!pr.fast||ms<pr.fast.ms))pr.fast={ms:Math.round(ms),t:t.title_short||t.title,a:t._orig||t.artist.name}}
+  store.set('prof',pr)}
+function profGame(p){if(!p)return;const pr=profGet();pr.games.push({d:Date.now(),s:p.score,c:hofCat()});pr.games=pr.games.slice(-30);store.set('prof',pr)}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function profBars(obj,order,label){const rows=order.filter(k=>obj[k]).map(k=>{const[h,n]=obj[k];return `<div class="pf-row${n<3?' dim':''}"><span>${esc(label(k))}</span><span class="tr"><i style="width:${pct(h,n)}%"></i></span><span class="v">${pct(h,n)}%<small>${h} de ${n}</small></span></div>`});
+  return rows.length?rows.join(''):'<p class="muted" style="margin:0;font-size:14px">Ainda sem dados.</p>'}
+function renderProf(){const pr=profGet(),B=$('prof-body');
+  if(!pr.n){B.innerHTML='<div class="glass" style="padding:20px;border-radius:24px"><b>Ainda não há dados.</b><p class="muted" style="margin:6px 0 0;font-size:14px;line-height:1.5">Joga a solo, em desafios ou numa sala online. A cada música, o FORTY aprende que décadas e estilos conheces melhor.</p></div>';return}
+  const decOrder=['Anos 60','Anos 70','Anos 80','Anos 90','Anos 2000','Anos 2010','Anos 2020','Pimba','Natal'];Object.keys(pr.dec).forEach(k=>{if(!decOrder.includes(k))decOrder.push(k)});
+  const cand=Object.entries(pr.dec).filter(([k,v])=>v[1]>=5).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]);
+  const star=cand[0];const catName=id=>{const p=PLAYLISTS.find(x=>x.id===id);return p?p.name:id};
+  const g=pr.games.slice(-20),mx=Math.max(1,...g.map(x=>x.s));const W=300,H=100;
+  const pts=g.map((x,i)=>[g.length>1?i/(g.length-1)*W:W/2,H-8-(x.s/mx)*(H-20)]);
+  const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  const best=g.length?g.reduce((a,x,i)=>x.s>g[a].s?i:a,0):0;
+  B.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+   <div class="pf-hero"><small>${star?'És especialista em':'Músicas acertadas'}</small><b>${star?esc(star[0]):pct(pr.h,pr.n)+'%'}</b><span>${star?pct(star[1][0],star[1][1])+'% de acertos ('+star[1][0]+' de '+star[1][1]+')':pr.h+' de '+pr.n+' músicas. Joga 5 músicas de uma década para descobrires a tua especialidade.'}</span></div>
+   <div class="stats"><div class="glass stat"><span>Acertaste</span><b>${pr.h} de ${pr.n}</b></div><div class="glass stat"><span>Resposta mais rápida</span><b>${pr.fast?(pr.fast.ms/1000).toFixed(1).replace('.',',')+' s':'—'}</b>${pr.fast?`<span>${esc(pr.fast.t)} · ${esc(pr.fast.a)}</span>`:''}</div></div>
+   <span class="label">Por década e estilo</span><div class="glass pf-bars" style="border-radius:22px">${profBars(pr.dec,decOrder,k=>k)}</div>
+   <span class="label">Por categoria</span><div class="glass pf-bars" style="border-radius:22px">${profBars(pr.cat,Object.keys(pr.cat),catName)}</div>
+   ${g.length?`<span class="label">Os teus últimos ${g.length} jogos</span><div class="glass pf-spark" style="border-radius:22px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Pontuação dos últimos jogos"><defs><linearGradient id="pfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${g.length>1?`<path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#pfg)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`:''}<circle cx="${pts[best][0]}" cy="${pts[best][1]}" r="4" fill="var(--accent)"/></svg><p class="muted" style="margin:8px 0 0;font-size:13px">Melhor: <b style="color:var(--text)">${fmt(g[best].s)}</b> pontos em ${esc(catName(g[best].c))}</p></div>`:''}
+  </div>`}
+$('go-prof').onclick=()=>{vibrate(10);renderProf();show('prof')};
 $('go-medals').onclick=()=>{vibrate(10);renderMedals();show('medals')};
 $('res-again').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}if(S.mode==='room'){leaveRoom();openRoomMenu();return}openLevels()};
 $('res-home').onclick=()=>{if(S.challenge){S.challenge=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}if(S.mode==='room')leaveRoom();renderHome();show('home')};
