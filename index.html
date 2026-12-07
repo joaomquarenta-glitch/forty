@@ -470,7 +470,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Bolhas alinhadas · v79</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Sobrevivência · v80</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -496,6 +496,7 @@ p{margin:0}
   </div>
   <div id="levels" style="display:flex;flex-direction:column;gap:12px"></div>
   <button class="btn primary" id="start" style="margin-top:auto">Começar</button>
+  <button class="btn ghost" id="start-surv" style="gap:10px"><span aria-hidden="true" style="font-size:20px">♾️</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><b>Modo Sobrevivência</b><small class="muted" style="font-weight:500">Até falhares 3 · cada vez mais difícil</small></span></button>
 </section>
 
 <!-- LOADING -->
@@ -1016,6 +1017,7 @@ $('party-next').onclick=()=>{S.players.forEach((p,i)=>{p.name=(p.name||'').trim(
 // ---------- levels ----------
 function openLevels(){
   $('level-sub').textContent=selLabel(S.playlist,S.genre,S.artistQ)+' · '+ROUNDS+' rondas';
+  S.survival=false;$('start-surv').style.display=S.mode==='solo'?'':'none';
   renderLevels();show('level');
 }
 function renderLevels(){
@@ -1025,7 +1027,8 @@ function renderLevels(){
 const isCovers=()=>{const t=S.current||(S.tracks&&S.tracks[0]);return screen==='level'||screen==='home'?S.playlist==='covers':!!(t&&t._orig)};
 const lvl=()=>isCovers()?COVER_LVL:LEVELS.find(l=>l.id===S.level);
 $('levels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b||b.dataset.lv==='covers')return;S.level=b.dataset.lv;store.set('level',S.level);vibrate(10);renderLevels()});
-$('start').onclick=startGame;
+$('start').onclick=()=>{S.survival=false;startGame()};
+$('start-surv').onclick=()=>{S.survival=true;vibrate(10);startGame()};
 
 // ---------- load tracks ----------
 const clean=list=>{list=(list||[]).filter(t=>t&&t.preview&&t.readable!==false&&t.artist);const seen=new Set();return list.filter(t=>{const k=norm(t.title_short||t.title)+'|'+norm(t.artist.name);if(seen.has(k))return false;seen.add(k);return true})};
@@ -1281,6 +1284,12 @@ async function loadTracks(){
   return shuffle(clean(res.data)).slice(0,ROUNDS);
 }
 function preload(t){if(!t)return;const u=hiRes(t.artist.picture_xl,1500)||hiRes(t.album&&t.album.cover_xl,1500);if(u){const i=new Image();i.src=u}}
+// ---------- survival mode: play until 3 misses, levels get harder every 5 songs ----------
+const SURV_LV=['facil','medio','dificil','insane'];
+const survHearts=()=>'❤️'.repeat(Math.max(0,S.lives))+'🤍'.repeat(Math.max(0,3-S.lives));
+async function survMore(){if(S.survBusy)return;S.survBusy=true;
+  try{const more=await loadTracks();const have=new Set(S.tracks.map(t=>t.id));more.forEach(t=>{if(t&&!have.has(t.id)){have.add(t.id);S.tracks.push(t)}})}catch(e){}
+  S.survBusy=false}
 async function startGame(){
   show('loading');$('loading-msg').textContent='A escolher músicas…';$('loading-back').style.display='none';
   try{audio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';audio.play().catch(()=>{})}catch(e){}
@@ -1293,7 +1302,8 @@ async function startGame(){
     $('loading-back').style.display='flex';return;
   }
   if(S.mode==='room'){createRoom();return}
-  S.i=0;S.totalRounds=S.tracks.length;
+  S.i=0;S.totalRounds=S.tracks.length;if(S.mode!=='solo')S.survival=false;
+  if(S.survival){S.lives=3;S.survBase=Math.max(0,SURV_LV.indexOf(S.level));S.survLevel0=S.level;S.totalRounds=9999}
   S.scores=(S.mode==='party'?S.players:[{name:'Tu'}]).map((p,i)=>({name:p.name,color:COLORS[i],score:0,hits:0,streak:0,best:0}));
   startRound();
 }
@@ -1654,7 +1664,7 @@ function renderRoomBoard(){
 // ---------- save & resume ----------
 const slim=t=>({_alias:t._alias,_line:t._line,_next:t._next,_orig:t._orig,id:t.id,title:t.title,title_short:t.title_short,preview:t.preview,_decade:t._decade,artist:{name:t.artist.name,picture_xl:t.artist.picture_xl},album:t.album?{title:t.album.title,cover_xl:t.album.cover_xl}:null});
 function saveGame(next){
-  if(S.mode==='room')return;
+  if(S.mode==='room')return;if(S.survival){store.set('save',null);return}
   if(next>=S.totalRounds){store.set('save',null);return}
   store.set('save',{v:2,ts:Date.now(),mode:S.mode,level:S.level,playlist:S.playlist,genre:S.genre,artistQ:S.artistQ,players:S.players,tracks:S.tracks.map(slim),i:next,totalRounds:S.totalRounds,scores:S.scores});
 }
@@ -1684,8 +1694,9 @@ function startRound(){
   stopAudio();stopClock();
   const t=S.tracks[S.i];S.current=t;S.secs=lvl().secs;S.extra=false;S.played=false;S.joker=false;S.hints=0;S.locked=[];S.answerer=S.mode==='solo'?0:-1;S.listenEnd=0;
   audio.src=t.preview;audio.load();preload(t);if(singFirst(t)&&t._start==null)findChorus(t);analyze(t);beatPrev=-1;
+  if(S.survival){S.level=SURV_LV[Math.min(3,S.survBase+Math.floor(S.i/5))];if(S.i>=S.tracks.length-4)survMore();if(S.i&&S.i%5===0&&S.survBase+S.i/5<=3)toast('Mais difícil! Agora: '+lvl().name)}
   const L=lvl();G.color=hex(L.color);G.progress=0;G.progressTarget=0;
-  $('r-num').textContent=(S.i+1)+' / '+S.totalRounds;
+  if(S.survival)$('r-num').innerHTML=(S.i+1)+' <span style="font-size:11px;letter-spacing:-1px;white-space:nowrap">'+survHearts()+'</span>';else $('r-num').textContent=(S.i+1)+' / '+S.totalRounds;
   $('r-level').textContent=L.name+' · '+L.secs+'s';$('r-level').style.background=L.color;
   $('play-lbl').textContent='Tocar';$('play').classList.add('big');
   $('a-title').value='';$('a-artist').value='';$('a-lyric').value='';closeSugg();
@@ -1940,6 +1951,7 @@ function evaluate(gaveUp){
     if(fast){pts+=fast;calc.push('+100 rapidez')}
     p.score+=pts;if(S.mode!=='party')gotAdd(S.current,pts);
   }
+  if(S.survival&&!pts){S.lives--;vibrate([60,40,60])}
   S.lastResult={tOk,aOk,lOk,pts,base,parts,calc,who,gaveUp};
   if(S.mode==='solo'||S.mode==='room'){medalsRound(p,L,S.lastResult);profRound(p,S.lastResult)}
   if(S.mode==='party'&&gaveUp)S.scores.forEach(s=>s.streak=0);
@@ -1988,7 +2000,8 @@ function reveal(){
   $('rv-calc').textContent=r.pts&&r.calc.length?fmt(r.base)+' base · '+r.calc.join(' · '):'';
   $('rv-parts').innerHTML=[...(t._next?[['Letra',r.parts.lyric]]:[]),['Título',r.parts.title],[t._orig?'Original':'Artista',r.parts.artist],['Bónus',r.parts.bonus]].map(([k,v])=>`<div class="glass"><span>${k}</span><b>${v?'+'+fmt(v):'—'}</b></div>`).join('');
   const cv=(t.album&&(t.album.cover_big||t.album.cover_medium))||'';$('rv-cover').style.visibility=cv?'visible':'hidden';$('rv-cover').src=cv;
-  $('rv-next').textContent=S.i+1>=S.totalRounds?'Ver resultados':'Próxima';$('rv-next').disabled=false;
+  const survEnd=S.survival&&(S.lives<=0||S.i+1>=S.tracks.length&&!S.survBusy);
+  $('rv-next').textContent=S.survival?(survEnd?'Ver resultados':'Próxima · '+survHearts()):S.i+1>=S.totalRounds?'Ver resultados':'Próxima';$('rv-next').disabled=false;
   $('rv-room').style.display=S.mode==='room'?'flex':'none';$('rv-parts').style.display=S.mode==='room'?'none':'';
   if(S.mode==='room')renderRoomBoard();
   show('reveal');
@@ -2005,7 +2018,7 @@ function setToggle(playing){$('rv-toggle').setAttribute('aria-label',playing?'Pa
 $('rv-toggle').onclick=()=>{if(audio.paused){audio.play().then(()=>setToggle(true)).catch(()=>{})}else{audio.pause();setToggle(false)}};
 audio.addEventListener('ended',()=>setToggle(false));
 $('rv-next').onclick=()=>{if(S.mode==='room'){if(R.host){$('rv-next').disabled=true;rpc('forty_room_host',{p_code:R.code,p_token:hofToken(),p_action:'next'}).then(pollRoom).catch(()=>{$('rv-next').disabled=false;toast('Sem ligação. Tenta outra vez.')})}return}
-  cancelAnimationFrame(barRAF);audio.pause();S.i++;if(S.i>=S.totalRounds)results();else startRound()};
+  cancelAnimationFrame(barRAF);audio.pause();S.i++;if(S.survival&&(S.lives<=0||S.i>=S.tracks.length))results();else if(S.i>=S.totalRounds)results();else startRound()};
 
 // lyrics
 $('rv-lyrics').onclick=async()=>{
@@ -2033,16 +2046,18 @@ function results(){
   store.set('save',null);$('res-xp').style.display='none';$('res-tor').style.display='none';const ot=$('res-teams');if(ot)ot.remove();
   const ranked=[...S.scores].sort((a,b)=>b.score-a.score);
   if(S.mode==='solo'){
-    const p=S.scores[0];const best=store.get('best',0);const rec=p.score>best;
-    if(rec)store.set('best',p.score);store.set('bestStreak',Math.max(store.get('bestStreak',0),p.best));
-    $('res-sub').textContent=lvl().name+' · '+S.totalRounds+' rondas';
-    $('res-title').textContent=rec?'Novo recorde!':'Fim do jogo';
+    const p=S.scores[0];let best=store.get('best',0),rec=p.score>best;
+    if(S.survival){S.totalRounds=S.i;S.level=S.survLevel0;best=store.get('survBest',0);rec=S.i>best;if(rec)store.set('survBest',S.i)}
+    else if(rec)store.set('best',p.score);store.set('bestStreak',Math.max(store.get('bestStreak',0),p.best));
+    $('res-sub').textContent=S.survival?'Sobrevivência · '+selLabel(S.playlist,S.genre,S.artistQ):lvl().name+' · '+S.totalRounds+' rondas';
+    $('res-title').textContent=S.survival?(rec?'Novo recorde: '+S.i+' músicas!':'Sobreviveste a '+S.i+' músicas'):rec?'Novo recorde!':'Fim do jogo';
     $('podium').style.minHeight='160px';
     $('podium').innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="display" id="res-big" style="font-weight:700;font-size:64px;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent"></span><span class="muted">pontos</span></div>`;
     countUp($('res-big'),p.score,'');if(!p.score)$('res-big').textContent='0';
     $('leaderboard').innerHTML='';
     $('res-stats').innerHTML=`<div class="glass stat"><span>Acertos</span><b>${p.hits} / ${S.totalRounds}</b></div><div class="glass stat"><span>Maior sequência</span><b>${p.best}</b></div>`;
-    show('results');offerHof(p);chOfferAfterGame();medalsGame(p,false);torAfterGame(p);if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
+    if(S.survival)$('res-stats').insertAdjacentHTML('beforeend',`<div class="glass stat"><span>Recorde sobrevivência</span><b>${Math.max(S.i,best)} músicas</b></div>`);
+    show('results');if(S.survival){$('res-hof').style.display='none';$('res-chal').style.display='none'}else{offerHof(p);chOfferAfterGame()}medalsGame(p,false);torAfterGame(p);if(rec&&p.score&&!S.challenge)setTimeout(()=>confetti(240),300);
   }else{
     $('res-sub').textContent=(S.mode==='room'?'Sala '+R.code:'Modo festa')+' · '+lvl().name+' · '+S.totalRounds+' rondas';
     $('res-title').textContent=ranked[0].score>0?ranked[0].name+' ganhou!':'Ninguém pontuou!';
@@ -2324,7 +2339,7 @@ async function openTorGroup(code){show('tor');torBack();$('tor-back').onclick=()
     store.set('torN',Math.max(0,(store.get('torN',1)||1)-1));toast('Saíste do torneio');openTor()}}
 function torHomeLbl(){const n=store.get('torN',0)||0;const l=$('tor-lbl');if(l)l.textContent=n?n+(n===1?' ativo':' ativos'):''}
 async function torAfterGame(p){const box=$('res-tor');box.style.display='none';if(!p||!(store.get('torN',0)>0)||S.mode==='party')return;
-  let r=null;try{r=await rpc('forty_group_submit',{p_token:hofToken(),p_score:Math.round(p.score),p_hits:p.hits})}catch(e){}
+  let r=null;try{r=await rpc('forty_group_submit',{p_token:hofToken(),p_score:Math.min(60000,Math.round(p.score)),p_hits:Math.min(20,p.hits)})}catch(e){}
   if(!r||!r.ok||!r.groups.length)return;store.set('torN',r.groups.length);
   box.innerHTML=`<h3>🏆 Torneios desta semana</h3>${r.groups.map(g=>`<button class="tor-mini" data-tor="${esc(g.code)}"><b>${esc(g.name)}</b><span>${g.pts>0?g.rank+'º lugar · '+fmt(g.pts)+' pts':'–'}</span></button>`).join('')}`;
   box.style.display='flex';box.querySelectorAll('[data-tor]').forEach(b=>b.onclick=()=>{vibrate(10);openTorGroup(b.dataset.tor)})}
