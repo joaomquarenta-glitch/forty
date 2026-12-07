@@ -421,7 +421,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Perfil musical · v71</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Avisos · v72</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -1936,10 +1936,27 @@ function chAskName(box,label,go){box.innerHTML=`<h3>${esc(label)}</h3><label cla
   const ok=()=>{const n=$('ch-name').value.trim().replace(/\s+/g,' ');if(n.length<2){toast('Escreve um nome com 2 letras ou mais');return}store.set('hofName',n);go(n)};
   $('ch-name-ok').onclick=ok;$('ch-name').addEventListener('keydown',e=>{if(e.key==='Enter')ok()});$('ch-name').focus()}
 function chLink(code){return location.origin+location.pathname+'?desafio='+code}
+// ---------- push notifications: "o teu amigo jogou o teu desafio" (Web Push, works with the app closed) ----------
+const VAPID_PUB='BFGyrjQyrniWEBrEiBAYRVWPLcIeKC7nKRPESsIdq7QljlFiGthdgyKKnNmUMOANsvVLiY985x3mJKvE-Wdein0';
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushOn(){
+  if(!pushOk()){toast('Este browser não suporta avisos. No iPhone, instala primeiro o FORTY no ecrã principal.');return false}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Os avisos ficaram bloqueados. Podes ligá-los nas definições do browser.');return false}
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    const r=await rpc('forty_push_save',{p_token:hofToken(),p_sub:sub.toJSON()});if(!r.ok)throw 0;store.set('pushOn',true);return true}
+  catch(e){toast('Não consegui ligar os avisos. Tenta outra vez.');return false}}
+function pushBtn(box){if(!pushOk()||Notification.permission==='denied')return;
+  const on=store.get('pushOn',false)&&Notification.permission==='granted';
+  const b=document.createElement('button');b.className='btn ghost';b.id='push-on';
+  b.innerHTML=on?'🔔 Vais receber um aviso quando o teu amigo jogar':'🔔 Avisar-me quando o meu amigo jogar';b.disabled=on;box.appendChild(b);
+  b.onclick=async()=>{b.disabled=true;if(await pushOn()){b.innerHTML='🔔 Avisos ligados';vibrate(15)}else b.disabled=false}}
+function pushNotifyCreator(code){try{fetch(SB_URL+'/functions/v1/forty-push',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({code,token:hofToken()})}).catch(()=>{})}catch(e){}}
 function chShareBox(box,code,score){const url=chLink(code);const text=`Desafio-te no FORTY! Fiz ${fmt(score)} pontos. Consegues bater?`;
   box.innerHTML=`<h3>Desafio criado</h3><p class="muted" style="margin:0">Manda este link. O teu amigo ouve exatamente as mesmas músicas.</p><div class="row"><a class="btn primary" style="flex:1;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(text+' '+url)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" id="ch-share" style="flex:1">Partilhar</button></div>`;
   $('ch-share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'FORTY',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
-    try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado')}catch(e){toast(url)}}}
+    try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado')}catch(e){toast(url)}};pushBtn(box)}
 async function chCreate(name){const box=$('res-chal');const p=S.scores[0];box.innerHTML='<p class="muted" style="margin:0">A criar o desafio…</p>';
   try{const r=await rpc('forty_challenge_create',{p_token:hofToken(),p_name:name,p_level:S.level,p_label:selLabel(S.playlist,S.genre,S.artistQ).slice(0,40),p_category:hofCat(),p_tracks:S.tracks.map(slim),p_score:p.score,p_hits:p.hits});
     if(!r.ok){if(r.error==='nome'){store.set('hofName','');chAskName(box,CH_ERR.nome,chCreate)}else box.innerHTML=`<p class="muted" style="margin:0">${esc(CH_ERR[r.error]||'Não foi possível criar o desafio.')}</p>`;return}
@@ -1955,7 +1972,7 @@ async function chSubmit(name){const box=$('res-chal'),c=S.challenge,p=S.scores[0
   box.innerHTML='<p class="muted" style="margin:0">A comparar resultados…</p>';
   try{const r=await rpc('forty_challenge_play',{p_code:c.code,p_token:hofToken(),p_name:name,p_score:p.score,p_hits:p.hits});
     if(!r.ok){if(r.error==='nome'){store.set('hofName','');chAskName(box,CH_ERR.nome,chSubmit)}else box.innerHTML=`<p class="muted" style="margin:0">${esc(CH_ERR[r.error]||'Não foi possível guardar.')}</p>`;return}
-    const d=p.score-c.score;
+    const d=p.score-c.score;if(!c.mine&&!(r.played&&c.played))pushNotifyCreator(c.code);
     const vs=c.mine?'O teu próprio desafio':d>0?`Ganhaste a ${esc(c.creator)} por ${fmt(d)} pontos! 🏆`:d<0?`${esc(c.creator)} ganhou por ${fmt(-d)} pontos`:'Empate!';
     box.innerHTML=`<p class="chal-vs">${vs}</p>${r.played&&!c.mine&&c.played?'<p class="muted" style="margin:0;text-align:center">Já tinhas jogado este desafio. Conta só a primeira vez.</p>':''}<h3>Classificação do desafio</h3>${chRows(r.plays)}<button class="btn ghost" id="ch-again">Desafiar outro amigo com estas músicas</button>`;
     if(d>0&&!c.mine){setTimeout(()=>confetti(200),300);award('desafio')}
