@@ -105,6 +105,8 @@ p{margin:0}
 .cab{position:relative;background:#05040B;border-radius:22px;padding:22px 16px 18px;border:2px solid #2B2350;box-shadow:0 0 0 6px rgba(0,0,0,.35),0 30px 80px -30px #A98BFF,inset 0 0 60px rgba(120,80,255,.18);overflow:hidden;color:#fff;display:flex;flex-direction:column;gap:12px}
 .cab::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .cab .title{text-align:center;font-size:24px;line-height:1.2;color:#FFE03B;text-shadow:0 0 8px #FF8A00,0 0 22px #FF3B3B}
+.hof-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hof-cats::-webkit-scrollbar{display:none}.hof-cats .chip{flex:none;min-height:38px;padding:0 14px;font-size:13px}
+.hof-best{font-size:10px;color:#FFE03B;text-shadow:0 0 8px #FF8A00;text-align:center;line-height:1.6;margin:0}
 .hof-head{display:grid;grid-template-columns:46px 1fr auto;font-size:10px;color:#8F86C9;padding:0 6px}
 .hof{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:56vh;overflow:auto}
 .hof li{display:grid;grid-template-columns:46px 1fr auto;align-items:center;font-family:'Press Start 2P',monospace;font-size:12px;padding:9px 6px;border-radius:6px;text-shadow:0 0 8px currentColor;animation:hofIn .4s both}
@@ -282,7 +284,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Presépio no topo · v56</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Recordes por categoria · v57</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -445,8 +447,10 @@ p{margin:0}
 <!-- HALL OF FAME -->
 <section class="screen" id="s-hof">
   <div class="topbar"><button class="icon-btn back" data-to="home" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="muted" id="hof-count"></span><button class="icon-btn" id="hof-refresh" aria-label="Atualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
+  <div class="hof-cats" id="hof-cats" role="tablist" aria-label="Categoria"></div>
   <div class="cab">
-    <h2 class="px title">RECORDES</h2>
+    <h2 class="px title" id="hof-title">RECORDES</h2>
+    <p class="px hof-best" id="hof-best"></p>
     <div class="px hof-head"><span>Nº</span><span>NOME</span><span>PONTOS</span></div>
     <ol class="hof" id="hof-list"></ol>
     <p class="px blink" id="hof-foot">INSERE MOEDA</p>
@@ -1004,30 +1008,44 @@ async function rpc(fn,body){
 }
 function hofToken(){let t=store.get('hofToken',null);if(!t){t=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));store.set('hofToken',t)}return t}
 const ord=n=>n+'º';
-async function openHof(){
-  show('hof');$('hof-list').innerHTML='';$('hof-foot').textContent='A CARREGAR...';$('hof-count').textContent='';
+const HOF_SHORT={mix:'Todas',covers:'Covers',artist:'Artista',top:'Top do momento'};
+const hofName=id=>HOF_SHORT[id]||(PLAYLISTS.find(p=>p.id===id)||{}).name||id;
+function hofCat(){if(S.mode==='room'){const l=(S.roomLabel||'');const p=PLAYLISTS.find(x=>x.id!=='artist'&&l.startsWith(x.name));return p?p.id:'artist'}return PLAYLISTS.some(p=>p.id===S.playlist)?S.playlist:'mix'}
+let hofSel=null,hofBests={};
+async function openHof(cat){
+  if(cat)hofSel=cat;if(!hofSel)hofSel=PLAYLISTS.some(p=>p.id===S.playlist)?S.playlist:'mix';
+  if(screen!=='hof')show('hof');
+  const draw=()=>{$('hof-cats').innerHTML=PLAYLISTS.map(p=>`<button class="chip${p.id===hofSel?' on':''}" role="tab" aria-selected="${p.id===hofSel}" data-hc="${p.id}">${esc(hofName(p.id))}${hofBests[p.id]?' 🏆':''}</button>`).join('');
+    const on=$('hof-cats').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})};
+  draw();
+  $('hof-title').textContent=hofName(hofSel).toUpperCase();$('hof-best').textContent='';
+  $('hof-list').innerHTML='';$('hof-foot').textContent='A CARREGAR...';$('hof-count').textContent='';
   try{
-    const rows=await rpc('forty_get_top');const me=(store.get('hofName','')||'').toLowerCase();
+    const [rows,bests]=await Promise.all([rpc('forty_get_top_cat',{p_category:hofSel}),rpc('forty_get_bests').catch(()=>[])]);
+    hofBests={};for(const b of bests||[])hofBests[b.category]=b;draw();
+    const me=(store.get('hofName','')||'').toLowerCase();
     const list=rows.map((r,i)=>`<li class="${r.name.toLowerCase()===me?'me':''}" style="color:${HOF_COLORS[i%HOF_COLORS.length]};animation-delay:${Math.min(i,15)*.05}s"><span>${ord(i+1)}</span><span class="nm">${esc(r.name.toUpperCase())}</span><span>${fmt(r.score)}</span></li>`);
     for(let i=rows.length;i<Math.max(10,rows.length);i++)list.push(`<li class="empty"><span>${ord(i+1)}</span><span class="nm">---</span><span>0</span></li>`);
     $('hof-list').innerHTML=list.join('');
+    $('hof-best').textContent=rows.length?'RECORDE: '+rows[0].name.toUpperCase()+' · '+fmt(rows[0].score):'AINDA SEM RECORDE';
     $('hof-count').textContent=rows.length+' / 30 jogadores';
-    $('hof-foot').textContent=rows.length?'JOGA A SOLO PARA ENTRAR':'SÊ O PRIMEIRO A ENTRAR';
+    $('hof-foot').textContent=rows.length?'JOGA '+hofName(hofSel).toUpperCase()+' PARA ENTRAR':'SÊ O PRIMEIRO A ENTRAR';
   }catch(e){$('hof-foot').textContent='SEM LIGAÇÃO. TENTA OUTRA VEZ'}
 }
-$('go-hof').onclick=()=>{vibrate(10);openHof()};
-$('hof-refresh').onclick=()=>openHof();
-const HOF_ERR={cheio:'A tabela já tem 30 jogadores. Não há lugar para nomes novos.',ocupado:'Esse nome já pertence a outro jogador. Escolhe outro.',nome:'O nome tem de ter 2 a 12 letras ou números.'};
+$('hof-cats').addEventListener('click',e=>{const b=e.target.closest('[data-hc]');if(!b||b.dataset.hc===hofSel)return;vibrate(8);openHof(b.dataset.hc)});
+$('go-hof').onclick=()=>{vibrate(10);hofSel=null;openHof()};
+$('hof-refresh').onclick=()=>openHof(hofSel);
+const HOF_ERR={cheio:'Esta categoria já tem 30 jogadores e a tua pontuação não chega para entrar.',ocupado:'Esse nome já pertence a outro jogador. Escolhe outro.',nome:'O nome tem de ter 2 a 12 letras ou números.'};
 async function submitHof(name,score,hits){
   const box=$('res-hof');
   box.innerHTML='<p class="px blink">A ENVIAR...</p>';
   try{
     const pl=PLAYLISTS.find(p=>p.id===S.playlist);
-    const r=await rpc('forty_submit_score',{p_name:name,p_token:hofToken(),p_score:score,p_level:S.level,p_decade:S.mode==='room'?(S.roomLabel||''):selLabel(S.playlist,S.genre,S.artistQ).slice(0,40),p_hits:hits});
-    if(!r.ok){if(r.error==='ocupado'||r.error==='nome'||r.error==='cheio'){store.set('hofName','');askHofName(score,hits,HOF_ERR[r.error])}else box.innerHTML='<p class="px">NÃO FOI POSSÍVEL GUARDAR</p>';return}
+    const cat=hofCat();const r=await rpc('forty_submit_score_cat',{p_category:cat,p_name:name,p_token:hofToken(),p_score:score,p_level:S.level,p_decade:S.mode==='room'?(S.roomLabel||''):selLabel(S.playlist,S.genre,S.artistQ).slice(0,40),p_hits:hits});
+    if(!r.ok){if(r.error==='cheio'){box.innerHTML='<p class="px">'+esc(HOF_ERR.cheio)+'</p>';return}if(r.error==='ocupado'||r.error==='nome'){store.set('hofName','');askHofName(score,hits,HOF_ERR[r.error])}else box.innerHTML='<p class="px">NÃO FOI POSSÍVEL GUARDAR</p>';return}
     store.set('hofName',name);
-    box.innerHTML=`<p class="px" style="color:#FFE03B;text-shadow:0 0 8px #FF8A00">${r.best?'NOVO RECORDE!':'BOA TENTATIVA!'}</p><p class="px" style="color:#58E9FF">${esc(name.toUpperCase())} · ${ord(r.rank)} LUGAR</p><button class="btn arcade-btn" id="res-hof-open">Ver recordes</button>`;
-    $('res-hof-open').onclick=openHof;
+    box.innerHTML=`<p class="px" style="color:#FFE03B;text-shadow:0 0 8px #FF8A00">${r.best&&r.rank===1?'NOVO RECORDE!':r.best?'NOVO MÁXIMO PESSOAL!':'BOA TENTATIVA!'}</p><p class="px" style="color:#58E9FF">${esc(name.toUpperCase())} · ${ord(r.rank)} LUGAR EM ${esc(hofName(cat).toUpperCase())}</p><button class="btn arcade-btn" id="res-hof-open">Ver recordes</button>`;
+    $('res-hof-open').onclick=()=>openHof(cat);
     if(r.best&&r.rank<=3)setTimeout(()=>confetti(160),200);
   }catch(e){box.innerHTML='<p class="px">SEM LIGAÇÃO. A PONTUAÇÃO NÃO FOI GUARDADA</p>'}
 }
