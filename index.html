@@ -421,7 +421,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Avisos · v72</p>
+    <p class="muted" id="app-version" style="margin:0;font-size:12px">Versão 7 dez · Novas categorias · v73</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -700,6 +700,10 @@ const PLAYLISTS=[
   {id:'pimba',name:'Pimba'},
   {id:'covers',name:'Covers: adivinha o original'},
   {id:'natal',name:'Natal'},
+  {id:'festival',name:'Festival da Canção'},
+  {id:'filmes',name:'Filmes'},
+  {id:'verao',name:'Verão'},
+  {id:'pt80',name:'Anos 80 portugueses'},
   {id:'top',name:'Top do momento',path:'/chart/0/tracks?limit=100'},
   {id:'artist',name:'Um artista à escolha',path:null}
 ];
@@ -910,7 +914,7 @@ let stopTimer=null,progRAF=null;
 // ---------- home ----------
 // category banner (graffiti walls; Natal uses its photo)
 const CB='https://res.cloudinary.com/tmfyqzxv/image/upload/f_auto,q_auto,w_1400/forty/';
-const CAT_IMG={'60s':'cat-60s','70s':'cat-70s','80s':'cat-80s','90s':'cat-90s','00s':'cat-00s','10s':'cat-10s','20s':'cat-20s',pimba:'cat-pimba',top:'cat-20s',natal:'natal-horizontal'};
+const CAT_IMG={'60s':'cat-60s','70s':'cat-70s','80s':'cat-80s','90s':'cat-90s','00s':'cat-00s','10s':'cat-10s','20s':'cat-20s',pimba:'cat-pimba',top:'cat-20s',natal:'natal-horizontal',pt80:'cat-80s'};
 const CAT_ROT=['cat-60s','cat-70s','cat-80s','cat-90s','cat-00s','cat-10s','cat-20s'];
 let cbTimer=null,cbIdx=0,cbLayer=0,cbCur='';
 function cbShow(id){if(id===cbCur)return;cbCur=id;const L=$('catban').querySelectorAll('i');cbLayer^=1;const el=L[cbLayer],old=L[cbLayer^1];
@@ -1165,6 +1169,27 @@ async function loadNatal(){
   store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
   return shuffle(out);
 }
+// ---------- themed categories (curated hits; each song is looked up on Deezer like the Natal list) ----------
+const THEMES={
+ festival:{name:'Festival da Canção',d:'Festival',ic:'🎤',list:`Salvador Sobral|Amar Pelos Dois;Paulo de Carvalho|E Depois do Adeus;Simone de Oliveira|Desfolhada Portuguesa;Doce|Bem Bom;Carlos Paião|Playback;Manuela Bravo|Sobe, Sobe, Balão Sobe;Sara Tavares|Chamar a Música;Lúcia Moniz|O Meu Coração Não Tem Cor;Conan Osiris|Telemóveis;Mimicat|Ai Coração;Iolanda|Grito;MARO|Saudade, Saudade;The Black Mamba|Love Is On My Side;Dulce Pontes|Lusitana Paixão;Fernando Tordo|Tourada;José Cid|Um Grande, Grande Amor;Carlos Mendes|Verão;Madalena Iglésias|Ele e Ela;Tonicha|Menina do Alto da Serra;Nucha|Há Sempre Alguém;Dora|Não Sejas Mau Para Mim;Anabela|A Cidade (Até Ser Dia);Rita Guerra|Deixa-me Sonhar;Flor-de-Lis|Todas as Ruas do Amor;Vânia Fernandes|Senhora do Mar;Suzy|Quero Ser Tua;Leonor Andrade|Há Um Mar Que Nos Separa;Cláudia Pascoal|O Jardim;Elisa|Medo de Sentir;Mimicat|Ai Coração`},
+ filmes:{name:'Filmes',d:'Filme',ic:'🎬',list:`Celine Dion|My Heart Will Go On;Survivor|Eye of the Tiger;Ray Parker Jr.|Ghostbusters;Kenny Loggins|Footloose;Berlin|Take My Breath Away;Irene Cara|Flashdance... What a Feeling;Bee Gees|Stayin' Alive;Whitney Houston|I Will Always Love You;Idina Menzel|Let It Go;Lady Gaga|Shallow;Adele|Skyfall;Simple Minds|Don't You (Forget About Me);Bill Medley|(I've Had) The Time of My Life;Seal|Kiss from a Rose;Bryan Adams|(Everything I Do) I Do It for You;The Righteous Brothers|Unchained Melody;Simon & Garfunkel|Mrs. Robinson;Roy Orbison|Oh, Pretty Woman;Pharrell Williams|Happy;Justin Timberlake|Can't Stop the Feeling!;Eminem|Lose Yourself;Wiz Khalifa|See You Again;Kenny Loggins|Danger Zone;Huey Lewis & The News|The Power of Love;Bonnie Tyler|Holding Out for a Hero;Aerosmith|I Don't Want to Miss a Thing;Phil Collins|You'll Be in My Heart;Elton John|Can You Feel the Love Tonight;Billie Eilish|What Was I Made For?;Dua Lipa|Dance the Night;Queen|Bohemian Rhapsody;Ben E. King|Stand by Me;Dirty Vegas|Days Go By;Stealers Wheel|Stuck in the Middle with You;Coolio|Gangsta's Paradise;Will Smith|Men in Black;Prince|Batdance;Lionel Richie|Say You, Say Me;Joe Cocker|Up Where We Belong`},
+ verao:{name:'Verão',d:'Verão',ic:'☀️',list:`Luis Fonsi|Despacito;Los Del Rio|Macarena;Kaoma|Lambada;Michel Teló|Ai Se Eu Te Pego;Don Omar|Danza Kuduro;Shakira|Waka Waka (This Time for Africa);Bryan Adams|Summer of '69;Lou Bega|Mambo No. 5 (A Little Bit of...);Las Ketchup|The Ketchup Song (Aserejé);O-Zone|Dragostea Din Tei;PSY|Gangnam Style;Enrique Iglesias|Bailando;J Balvin|Mi Gente;Eiffel 65|Blue (Da Ba Dee);Will Smith|Summertime;Calvin Harris|Summer;Martha and the Vandellas|Heat Wave;Mungo Jerry|In the Summertime;Ricky Martin|Livin' la Vida Loca;Daddy Yankee|Gasolina;Bob Marley & The Wailers|Could You Be Loved;The Beach Boys|Surfin' U.S.A.;Katy Perry|California Gurls;Harry Styles|Watermelon Sugar;Dua Lipa|Levitating;Kygo|Firestone;Alvaro Soler|Sofia;Shakira|Hips Don't Lie;Pitbull|Give Me Everything;Jennifer Lopez|On the Floor;Gipsy Kings|Bamboléo;Lucenzo|Vem Dançar Kuduro;Nelly Furtado|Força;Ritchie Valens|La Bamba;Bad Bunny|Tití Me Preguntó;Rosalía|DESPECHÁ`},
+ pt80:{name:'Anos 80 portugueses',d:'Anos 80 PT',ic:'🇵🇹',list:`Xutos & Pontapés|Contentores;Xutos & Pontapés|À Minha Maneira;GNR|Dunas;GNR|Pronúncia do Norte;Heróis do Mar|Amor;Rui Veloso|Chico Fininho;Rui Veloso|Porto Sentido;UHF|Cavalos de Corrida;Sétima Legião|Sete Mares;Táxi|Chiclete;Rádio Macau|O Anzol;Doce|Amanhã de Manhã;Carlos Paião|Pó de Arroz;Jorge Palma|Frágil;António Variações|É P'ra Amanhã;António Variações|Canção de Engate;Trovante|Perdidamente;Delfins|Ao Passar um Navio;Banda do Casaco|Natação Obrigatória;Lena d'Água|Sempre Que o Amor Me Quiser;Ena Pá 2000|Opus 1;Mler Ife Dada|Zuvi Zeva Novi;Peste & Sida|Sol da Caparica;Sérgio Godinho|O Primeiro Dia;Fausto|Navegar, Navegar;José Cid|Como o Macaco Gosta de Banana;Paulo Gonzo|Jardins Proibidos;Da Vinci|Conquistador;Herman José|A Canção do Beijinho;Clã|Problema de Expressão;Madredeus|O Pastor;Rui Veloso|A Paixão (Segundo Nicolau da Viola)`}
+};
+for(const k in THEMES)THEMES[k].list=THEMES[k].list.split(';').map(x=>{const [a,t]=x.split('|');return {a,t}}).filter(h=>!banned(h.a,h.t));
+async function loadTheme(id){
+  const T=THEMES[id];const recent=new Set(store.get('recent',[]));
+  const pool=shuffle(T.list.map(h=>({a:h.a,t:h.t,d:'',key:pairKey(h.a,h.t)}))).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
+  const out=[],seenA=new Set();let i=0;
+  while(out.length<ROUNDS&&i<pool.length){
+    const batch=pool.slice(i,i+Math.max(4,ROUNDS-out.length+2));i+=batch.length;
+    const got=await Promise.all(batch.map(async h=>{const t=await resolveHit(h);if(t){t._decade=T.d;t._key=h.key}return t}));
+    got.forEach(t=>{const an=t&&norm(t.artist.name);if(t&&out.length<ROUNDS&&!seenA.has(an)){seenA.add(an);out.push(t)}});
+  }
+  if(!out.length)throw new Error('rede');
+  store.set('recent',[...out.map(t=>t._key),...store.get('recent',[])].slice(0,120));
+  return shuffle(out);
+}
 async function loadCovers(){
   const recent=new Set(store.get('recent',[]));
   const pool=shuffle(COVERS.map(c=>({a:c.a,t:c.t,o:c.o,d:'',key:pairKey(c.a,c.t)}))).sort((x,y)=>(recent.has(x.key)?1:0)-(recent.has(y.key)?1:0));
@@ -1182,6 +1207,7 @@ async function loadTracks(){
   const g=genre();
   if(S.playlist==='covers')return loadCovers();
   if(S.playlist==='natal')return loadNatal();
+  if(THEMES[S.playlist])return loadTheme(S.playlist);
   if(S.playlist==='pimba')return loadPimba();
   if(S.playlist==='mix')return loadCurated(DECADES.map(d=>d.id),g.id);
   if(DECADES.some(d=>d.id===S.playlist))return loadCurated([S.playlist],g.id);
@@ -1238,7 +1264,7 @@ const LIVE={ws:null,topic:null,code:null,ok:false,ref:0,hb:null,retry:null,on:nu
 };
 function hofToken(){let t=store.get('hofToken',null);if(!t){t=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));store.set('hofToken',t)}return t}
 const ord=n=>n+'º';
-const HOF_SHORT={mix:'Todas',covers:'Covers',artist:'Artista',top:'Top do momento'};
+const HOF_SHORT={mix:'Todas',pt80:'Anos 80 PT',festival:'Festival',covers:'Covers',artist:'Artista',top:'Top do momento'};
 const hofName=id=>HOF_SHORT[id]||(PLAYLISTS.find(p=>p.id===id)||{}).name||id;
 function hofCat(){if(S.mode==='room'){const l=(S.roomLabel||'');const p=PLAYLISTS.find(x=>x.id!=='artist'&&l.startsWith(x.name));return p?p.id:'artist'}return PLAYLISTS.some(p=>p.id===S.playlist)?S.playlist:'mix'}
 let hofSel=null,hofBests={};
@@ -1634,7 +1660,7 @@ let beatPrev=-1;
 function beatTick(t,sec){const A=t&&t._spec;if(!A||!store.get('beatVib',true)){beatPrev=sec;return}
   if(beatPrev>=0&&sec>beatPrev&&sec-beatPrev<.3){for(const b of A.beats){if(b>beatPrev&&b<=sec){vibrate(14);G.kick=1;break}}}beatPrev=sec}
 // find the loudest 10 s of the 30 s preview: in most songs that is the chorus, with the voice
-const singFirst=t=>!!(t&&(t._orig||t._decade==='Pimba'||t._decade==='Natal'));
+const singFirst=t=>!!(t&&(t._orig||['Pimba','Natal','Festival','Filme','Verão','Anos 80 PT'].includes(t._decade)));
 async function findChorus(t){
   try{
     const a=await getBuf(t);
@@ -2048,7 +2074,7 @@ function profBars(obj,order,label){const rows=order.filter(k=>obj[k]).map(k=>{co
   return rows.length?rows.join(''):'<p class="muted" style="margin:0;font-size:14px">Ainda sem dados.</p>'}
 function renderProf(){const pr=profGet(),B=$('prof-body');
   if(!pr.n){B.innerHTML='<div class="glass" style="padding:20px;border-radius:24px"><b>Ainda não há dados.</b><p class="muted" style="margin:6px 0 0;font-size:14px;line-height:1.5">Joga a solo, em desafios ou numa sala online. A cada música, o FORTY aprende que décadas e estilos conheces melhor.</p></div>';return}
-  const decOrder=['Anos 60','Anos 70','Anos 80','Anos 90','Anos 2000','Anos 2010','Anos 2020','Pimba','Natal'];Object.keys(pr.dec).forEach(k=>{if(!decOrder.includes(k))decOrder.push(k)});
+  const decOrder=['Anos 60','Anos 70','Anos 80','Anos 90','Anos 2000','Anos 2010','Anos 2020','Anos 80 PT','Pimba','Natal','Festival','Filme','Verão'];Object.keys(pr.dec).forEach(k=>{if(!decOrder.includes(k))decOrder.push(k)});
   const cand=Object.entries(pr.dec).filter(([k,v])=>v[1]>=5).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]);
   const star=cand[0];const catName=id=>{const p=PLAYLISTS.find(x=>x.id===id);return p?p.name:id};
   const g=pr.games.slice(-20),mx=Math.max(1,...g.map(x=>x.s));const W=300,H=100;
