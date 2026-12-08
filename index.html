@@ -210,6 +210,8 @@ button{cursor:pointer;touch-action:manipulation}
 #era{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
 #era.on{opacity:1}
 /* results: wall of covers (coverflow) */
+.priv{display:flex;flex-direction:column;gap:10px;line-height:1.55;font-size:15px}.priv h3{font:600 17px Sora,sans-serif;margin:12px 0 0}.priv p{margin:0}
+.legal{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);margin-top:-12px}.legal a,.legal button{color:var(--muted);background:none;border:none;padding:0;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .shelf{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;perspective:700px;padding:18px calc(50% - 64px) 46px;margin:0 -20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .shelf::-webkit-scrollbar{display:none}
 .shelf .sv{flex:none;width:128px;height:128px;scroll-snap-align:center;position:relative;transform-style:preserve-3d;will-change:transform;transition:filter .3s}
@@ -577,9 +579,10 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Parede de capas · v99</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Privacidade · v100</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
+  <p class="legal"><span>Excertos de 30 s fornecidos por <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a></span><span aria-hidden="true">·</span><button type="button" data-goto="privacy">Privacidade</button></p>
 </section>
 
 <div class="sheet" id="sh-friends" role="dialog" aria-modal="true" aria-label="Jogar com amigos"><div class="sheet-card"><div class="sheet-h"><b>Jogar com amigos</b><button class="icon-btn sheet-x" aria-label="Fechar">✕</button></div>
@@ -592,6 +595,7 @@ p{margin:0}
     <div class="sh-item"><button class="btn outline" id="go-prof"><span aria-hidden="true" style="font-size:20px">📊</span>Perfil <span class="muted" id="prof-lv" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><small class="muted">Nível, cores da app, sons e temporadas</small></div>
     <div class="sh-item"><button class="btn outline" id="go-medals"><span aria-hidden="true" style="font-size:20px">🏅</span>Medalhas <span class="muted" id="medal-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><small class="muted">As conquistas que já desbloqueaste</small></div>
     <div class="sh-item"><button class="btn outline" id="go-favs"><span aria-hidden="true" style="font-size:20px">❤️</span>Favoritas <span class="muted" id="fav-count" style="font-weight:500;white-space:nowrap;font-size:13px"></span></button><small class="muted">As músicas que guardaste com ♡</small></div>
+    <div class="sh-item"><button class="btn outline" data-goto="privacy"><span aria-hidden="true" style="font-size:20px">🔒</span>Privacidade</button><small class="muted">Que dados se guardam e como os apagar</small></div>
   </div></div>
 
 <!-- PARTY SETUP -->
@@ -702,7 +706,7 @@ p{margin:0}
     <div class="glass mini-player">
       <img class="cover" id="rv-cover" alt="Capa do álbum">
       <button class="icon-btn" id="rv-toggle" aria-label="Pausar" style="background:var(--text);color:var(--bg);border:none"></button>
-      <div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:12px">Excerto de 30 s</span><div class="bar"><i id="rv-bar"></i></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:12px">Excerto de 30 s · Deezer</span><div class="bar"><i id="rv-bar"></i></div></div>
       <button class="fav-btn" id="rv-fav" data-fav="" aria-label="Guardar nas favoritas" aria-pressed="false">♡</button>
     </div>
     <div class="lb" id="rv-room" style="display:none"></div>
@@ -734,10 +738,32 @@ p{margin:0}
     <button class="btn ghost" id="res-home">Início</button>
     <button class="btn primary" id="res-again" style="flex:1.4">Jogar outra vez</button>
   </div>
+  <p class="legal" style="margin-top:0"><span>Excertos de 30 s fornecidos por <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a></span></p>
 </section>
 
 <!-- TUTORIAL (first time only) -->
 <div class="tut" id="tut" role="dialog" aria-modal="true" aria-label="Como se joga"><div class="tut-card"><div id="tut-slide"></div><div class="tut-row"><div class="tut-dots" id="tut-dots"></div><span style="flex:1"></span><button class="btn ghost" id="tut-skip" style="height:46px;padding:0 16px;font-size:14px;background:transparent;border-color:transparent">Saltar</button><button class="btn primary" id="tut-next" style="height:50px;padding:0 22px">Seguinte</button></div></div></div>
+
+<!-- PRIVACY -->
+<section class="screen" id="s-privacy">
+  <div class="topbar"><button class="icon-btn back" data-to="home" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span style="width:44px"></span></div>
+  <h2 style="font-size:30px;font-weight:600;margin:0">Privacidade</h2>
+  <div class="priv">
+    <p>A FORTY é um jogo gratuito, sem publicidade e sem contas. Não pedimos email, telefone nem nome verdadeiro.</p>
+    <h3>O que fica só no teu telemóvel</h3>
+    <p>Recordes pessoais, medalhas, favoritas, nível, cores, definições e o jogo que deixaste a meio. Nada disto sai do telemóvel.</p>
+    <h3>O que vai para o servidor</h3>
+    <p>Só quando usas recordes, salas, desafios, torneios ou notificações: o nome que escolhes para jogar, as tuas pontuações e um código aleatório do teu telemóvel, guardado cifrado, para saber que esse nome é teu. Se ligares as notificações, guardamos também o endereço técnico que o browser cria para as enviar.</p>
+    <p>Contamos ainda, sem nomes, quantas vezes cada música foi acertada.</p>
+    <p>Estes dados ficam numa base de dados Supabase na Irlanda (União Europeia) e servem só para mostrar recordes, salas, desafios e torneios. Não vendemos nem partilhamos dados, e não há publicidade nem rastreio.</p>
+    <h3>Música e outros serviços</h3>
+    <p>Os excertos de 30 segundos, as capas e os nomes das músicas vêm do Deezer e tocam diretamente a partir dos servidores do Deezer. As letras vêm do LRCLIB. O site está alojado na Vercel, as imagens das categorias na Cloudinary e as fontes no Google Fonts. Como em qualquer site, estes serviços recebem o endereço de internet do teu telemóvel quando carregam os conteúdos.</p>
+    <h3>Apagar os teus dados</h3>
+    <p>Podes apagar tudo a qualquer momento. O teu nome passa a "(apagado)" em todas as tabelas e deixa de estar ligado ao teu telemóvel, as notificações param e os dados guardados no telemóvel também são apagados.</p>
+    <button class="btn ghost" id="forget-btn" style="border-color:#FF6B8A;color:#FF8FA6">🗑️ Apagar os meus dados</button>
+    <p class="muted" style="font-size:12px">Atualizado a 8 de dezembro de 2026.</p>
+  </div>
+</section>
 
 <!-- MEDALS -->
 <section class="screen" id="s-medals">
@@ -1045,6 +1071,21 @@ const I18N={
 "Responde depressa":["Answer fast","Responde rápido"],"Escreve o título e o artista, ou escolhe entre 4 hipóteses. O bónus de rapidez vai descendo enquanto pensas.":["Type the title and the artist, or pick from 4 options. The speed bonus drops while you think.","Escribe el título y el artista, o elige entre 4 opciones. El bonus de rapidez baja mientras piensas."],
 "Joga com amigos":["Play with friends","Juega con amigos"],"Cria uma sala e partilha o código, ou passa o telemóvel de mão em mão. Acertos seguidos multiplicam os pontos.":["Create a room and share the code, or pass the phone around. Hits in a row multiply your points.","Crea una sala y comparte el código, o pasa el móvil de mano en mano. Los aciertos seguidos multiplican los puntos."],
 "Jogar com amigos":["Play with friends","Jugar con amigos"],"Mais":["More","Más"],"Cada um joga no seu telemóvel, com um código":["Everyone plays on their own phone, with a code","Cada uno juega en su móvil, con un código"],"Todos no mesmo telemóvel, quem souber carrega primeiro":["Everyone on one phone, whoever knows taps first","Todos en el mismo móvil, quien lo sepa pulsa primero"],"A música e o pódio aparecem na TV, todos respondem no telemóvel":["Music and podium on the TV, everyone answers on their phone","La música y el podio en la TV, todos responden en el móvil"],"Grupo de amigos com classificação semanal":["A group of friends with a weekly ranking","Grupo de amigos con clasificación semanal"],"Nível, cores da app, sons e temporadas":["Level, app colours, sounds and seasons","Nivel, colores, sonidos y temporadas"],"As conquistas que já desbloqueaste":["The achievements you have unlocked","Los logros que ya has desbloqueado"],"As músicas que guardaste com ♡":["The songs you saved with ♡","Las canciones que guardaste con ♡"],"Fechar":["Close","Cerrar"],"Décadas":["Decades","Décadas"],"Temas":["Themes","Temas"],"Desafios":["Challenges","Desafíos"],"Todas":["All","Todas"],"Anos 80 PT":["80s Portugal","Años 80 PT"],"Só êxitos portugueses":["Portuguese hits only","Solo éxitos portugueses"],"Os vencedores e clássicos":["Winners and classics","Ganadores y clásicos"],"Clássicos da época":["Seasonal classics","Clásicos de la época"],"Bandas sonoras":["Soundtracks","Bandas sonoras"],"Êxitos de praia":["Beach hits","Éxitos de playa"],"Para todas as idades":["For all ages","Para todas las edades"],"O que se ouve agora":["What's playing now","Lo que suena ahora"],"Adivinha o artista original":["Guess the original artist","Adivina el artista original"],"Um artista":["One artist","Un artista"],"Escolhes tu quem":["You pick who","Tú eliges quién"],"Anos 2000":["2000s","Años 2000"],"Anos 2010":["2010s","Años 2010"],"Anos 2020":["2020s","Años 2020"],
+"Privacidade":["Privacy","Privacidad"],"Que dados se guardam e como os apagar":["What data is kept and how to delete it","Qué datos se guardan y cómo borrarlos"],"Excertos de 30 s fornecidos por":["30 s clips provided by","Fragmentos de 30 s proporcionados por"],"Excerto de 30 s · Deezer":["30 s clip · Deezer","Fragmento de 30 s · Deezer"],
+"A FORTY é um jogo gratuito, sem publicidade e sem contas. Não pedimos email, telefone nem nome verdadeiro.":["FORTY is a free game with no ads and no accounts. We never ask for your email, phone or real name.","FORTY es un juego gratuito, sin publicidad y sin cuentas. No pedimos email, teléfono ni nombre real."],
+"O que fica só no teu telemóvel":["What stays only on your phone","Lo que se queda solo en tu móvil"],
+"Recordes pessoais, medalhas, favoritas, nível, cores, definições e o jogo que deixaste a meio. Nada disto sai do telemóvel.":["Personal records, medals, favourites, level, colours, settings and any unfinished game. None of this leaves your phone.","Récords personales, medallas, favoritas, nivel, colores, ajustes y la partida a medias. Nada de esto sale del móvil."],
+"O que vai para o servidor":["What goes to the server","Lo que va al servidor"],
+"Só quando usas recordes, salas, desafios, torneios ou notificações: o nome que escolhes para jogar, as tuas pontuações e um código aleatório do teu telemóvel, guardado cifrado, para saber que esse nome é teu. Se ligares as notificações, guardamos também o endereço técnico que o browser cria para as enviar.":["Only when you use high scores, rooms, challenges, tournaments or notifications: the name you choose to play with, your scores and a random code from your phone, stored encrypted, so we know that name is yours. If you turn on notifications, we also keep the technical address your browser creates to deliver them.","Solo cuando usas récords, salas, retos, torneos o notificaciones: el nombre que eliges para jugar, tus puntuaciones y un código aleatorio de tu móvil, guardado cifrado, para saber que ese nombre es tuyo. Si activas las notificaciones, guardamos también la dirección técnica que crea el navegador para enviarlas."],
+"Contamos ainda, sem nomes, quantas vezes cada música foi acertada.":["We also count, without names, how often each song was guessed right.","También contamos, sin nombres, cuántas veces se acertó cada canción."],
+"Estes dados ficam numa base de dados Supabase na Irlanda (União Europeia) e servem só para mostrar recordes, salas, desafios e torneios. Não vendemos nem partilhamos dados, e não há publicidade nem rastreio.":["This data is kept in a Supabase database in Ireland (European Union) and is used only to show high scores, rooms, challenges and tournaments. We do not sell or share data, and there are no ads or tracking.","Estos datos están en una base de datos Supabase en Irlanda (Unión Europea) y solo sirven para mostrar récords, salas, retos y torneos. No vendemos ni compartimos datos, y no hay publicidad ni rastreo."],
+"Música e outros serviços":["Music and other services","Música y otros servicios"],
+"Os excertos de 30 segundos, as capas e os nomes das músicas vêm do Deezer e tocam diretamente a partir dos servidores do Deezer. As letras vêm do LRCLIB. O site está alojado na Vercel, as imagens das categorias na Cloudinary e as fontes no Google Fonts. Como em qualquer site, estes serviços recebem o endereço de internet do teu telemóvel quando carregam os conteúdos.":["The 30-second clips, covers and song names come from Deezer and play straight from Deezer's servers. Lyrics come from LRCLIB. The site is hosted on Vercel, category images on Cloudinary and fonts on Google Fonts. As with any website, these services receive your phone's internet address when they load content.","Los fragmentos de 30 segundos, las portadas y los nombres de las canciones vienen de Deezer y suenan directamente desde sus servidores. Las letras vienen de LRCLIB. El sitio está alojado en Vercel, las imágenes de categorías en Cloudinary y las fuentes en Google Fonts. Como en cualquier web, estos servicios reciben la dirección de internet de tu móvil al cargar los contenidos."],
+"Apagar os teus dados":["Delete your data","Borrar tus datos"],
+"Podes apagar tudo a qualquer momento. O teu nome passa a \"(apagado)\" em todas as tabelas e deixa de estar ligado ao teu telemóvel, as notificações param e os dados guardados no telemóvel também são apagados.":["You can delete everything at any time. Your name becomes \"(deleted)\" in every table and is no longer linked to your phone, notifications stop and the data on your phone is deleted too.","Puedes borrarlo todo cuando quieras. Tu nombre pasa a \"(borrado)\" en todas las tablas y deja de estar vinculado a tu móvil, las notificaciones se detienen y los datos del móvil también se borran."],
+"🗑️ Apagar os meus dados":["🗑️ Delete my data","🗑️ Borrar mis datos"],"A apagar…":["Deleting…","Borrando…"],"Dados apagados":["Data deleted","Datos borrados"],"Não consegui ligar ao servidor. Tenta outra vez.":["Couldn't reach the server. Try again.","No pude conectar con el servidor. Inténtalo de nuevo."],
+"Apagar os teus dados? O teu nome passa a \"(apagado)\" nos recordes, salas e torneios, e os dados deste telemóvel são apagados. Não dá para desfazer.":["Delete your data? Your name becomes \"(deleted)\" in high scores, rooms and tournaments, and this phone's data is erased. This can't be undone.","¿Borrar tus datos? Tu nombre pasa a \"(borrado)\" en récords, salas y torneos, y se borran los datos de este móvil. No se puede deshacer."],
+"Atualizado a 8 de dezembro de 2026.":["Updated 8 December 2026.","Actualizado el 8 de diciembre de 2026."],
 "Seguinte":["Next","Siguiente"],"Saltar":["Skip","Saltar"],"Começar a jogar":["Start playing","Empezar a jugar"],"Como se joga":["How to play","Cómo se juega"],"rapidez":["speed","rapidez"],"sequência x#":["streak x#","racha x#"],"pista −#%":["hint −#%","pista −#%"],
 "Sequência de ##":["Streak of ##","Racha de ##"],"Cover":["Cover","Cover"],"Covers":["Covers","Covers"],"Pimba":["Pimba","Pimba"],
 "# jogadores":["# players","# jugadores"],"Fiz # pontos no FORTY!":["I scored # points on FORTY!","¡Hice # puntos en FORTY!"],"# ganhou com # pontos no FORTY!":["# won with # points on FORTY!","¡# ganó con # puntos en FORTY!"],"Modo festa · # jogadores":["Party mode · # players","Modo fiesta · # jugadores"],"Empate a zero!":["Nil-nil draw!","¡Empate a cero!"],"# · #":["# · #","# · #"],"# jogador":["# player","# jugador"],"# jogos":["# games","# partidas"],"# jogo":["# game","# partida"]
@@ -2755,6 +2796,16 @@ function sheet(id,on){const el=$(id);if(!el)return;el.classList.toggle('on',on);
 $('go-friends').onclick=()=>sheet('sh-friends',true);$('go-more').onclick=()=>sheet('sh-more',true);
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.sheet-x')||e.target.closest('.sh-item .btn'))sheet(sh.id,false)}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'))});
+
+// ---------- privacy page and "delete my data" ----------
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;sheet('sh-more',false);show(b.dataset.goto)});
+$('forget-btn').onclick=async()=>{if(!confirm(tr('Apagar os teus dados? O teu nome passa a "(apagado)" nos recordes, salas e torneios, e os dados deste telemóvel são apagados. Não dá para desfazer.')))return;
+  const b=$('forget-btn');b.disabled=true;b.textContent='A apagar…';let ok=false;
+  try{const t=store.get('hofToken',null);if(t){const r=await rpc('forty_forget',{p_token:t});ok=!!(r&&r.ok)}else ok=true}catch(e){ok=false}
+  if(!ok){b.disabled=false;b.textContent='🗑️ Apagar os meus dados';toast('Não consegui ligar ao servidor. Tenta outra vez.');return}
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('forty.')&&k!=='forty.lang').forEach(k=>localStorage.removeItem(k))}catch(e){}
+  toast('Dados apagados');setTimeout(()=>location.replace(location.pathname),900)};
 // ---------- first-time tutorial: 3 cards ----------
 const TUT=[['🎧','Ouve o excerto','Carrega no botão e ouve um bocadinho da música. Quanto mais difícil o nível, mais curto é o excerto.'],
  ['⚡','Responde depressa','Escreve o título e o artista, ou escolhe entre 4 hipóteses. O bónus de rapidez vai descendo enquanto pensas.'],
