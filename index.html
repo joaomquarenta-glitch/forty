@@ -491,7 +491,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · 4 hipóteses · v91</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Hipóteses parecidas · v92</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -720,6 +720,7 @@ p{margin:0}
     <button class="btn arcade-btn" id="lobby-share" style="width:100%">Partilhar o código</button>
     <p class="muted" id="lobby-tv" style="font-size:13px;line-height:1.5;margin:0"></p>
   </div>
+  <button type="button" class="glass bz-toggle" id="lobby-quiz" style="display:none"><span><b>🔘 4 hipóteses</b><small id="lobby-quiz-sub"></small></span><span class="bz-sw" aria-hidden="true"></span></button>
   <button type="button" class="glass bz-toggle" id="lobby-buzz" style="display:none"><span><b>🔔 Modo campainha</b><small id="lobby-buzz-sub">Quem carrega primeiro responde. Se falhar, os outros podem tentar.</small></span><span class="bz-sw" aria-hidden="true"></span></button>
   <button type="button" class="glass bz-toggle" id="lobby-teams" style="display:none"><span><b>👥 Equipas</b><small id="lobby-teams-sub">Vermelha contra Azul. Os pontos de cada equipa somam-se.</small></span><span class="bz-sw" aria-hidden="true"></span></button>
   <div class="tm-pick" id="lobby-teampick" style="display:none"><button type="button" class="t0" data-team="0">🔴 Vermelha</button><button type="button" class="t1" data-team="1">🔵 Azul</button></div>
@@ -864,7 +865,7 @@ const I18N={
 "O teu perfil musical":["Your music profile","Tu perfil musical"],"Ainda não há dados.":["No data yet.","Aún no hay datos."],"Ainda sem dados.":["No data yet.","Aún sin datos."],
 "Joga a solo, em desafios ou numa sala online. A cada música, o FORTY aprende que décadas e estilos conheces melhor.":["Play solo, in challenges or in an online room. With every song, FORTY learns which decades and styles you know best.","Juega solo, en desafíos o en una sala online. Con cada canción, FORTY aprende qué décadas y estilos conoces mejor."],
 "És especialista em":["You're an expert in","Eres experto en"],"Os teus últimos # jogos":["Your last # games","Tus últimas # partidas"],"Músicas acertadas":["Songs guessed","Canciones acertadas"],"Categoria":["Category","Categoría"],
-"Temporada de #":["# season","Temporada de #"],"Acaba daqui a # dias. Os # primeiros de cada categoria ganham um troféu.":["Ends in # days. The top # of each category win a trophy.","Termina en # días. Los # primeros de cada categoría ganan un trofeo."],"Acaba daqui a # dia. Os # primeiros de cada categoria ganham um troféu.":["Ends in # day. The top # of each category win a trophy.","Termina en # día. Los # primeros de cada categoría ganan un trofeo."],"# de # músicas. Joga # músicas de uma década para descobrires a tua especialidade.":["# of # songs. Play # songs from a decade to discover your speciality.","# de # canciones. Juega # canciones de una década para descubrir tu especialidad."],"# de #":["# of #","# de #"],"Acertaste":["Correct","Acertaste"],"Por categoria":["By category","Por categoría"],"#% de acertos (# de #)":["#% correct (# of #)","#% de aciertos (# de #)"],"Pontuação dos últimos jogos":["Score of recent games","Puntuación de las últimas partidas"],"Joga 5 músicas de uma década para descobrires a tua especialidade.":["Play 5 songs from a decade to discover your speciality.","Juega 5 canciones de una década para descubrir tu especialidad."],"As hipóteses aparecem depois de ouvires a música":["The choices appear after you hear the song","Las opciones aparecen después de escuchar la canción"],"Como respondes?":["How do you answer?","¿Cómo respondes?"],"✍️ Escrever":["✍️ Type","✍️ Escribir"],"🔘 4 hipóteses":["🔘 4 choices","🔘 4 opciones"],"Escolhes o título e o artista entre 4 opções. Cada acerto vale metade dos pontos.":["You pick the title and artist from 4 options. Each correct answer is worth half the points.","Eliges el título y el artista entre 4 opciones. Cada acierto vale la mitad de los puntos."],"Escreves o título e o artista. Os pontos contam por inteiro.":["You type the title and artist. Full points.","Escribes el título y el artista. Los puntos cuentan enteros."],"4 hipóteses: metade":["4 choices: half","4 opciones: mitad"],"Resposta mais rápida":["Fastest answer","Respuesta más rápida"],"Por década e estilo":["By decade and style","Por década y estilo"],"pontos em #":["points in #","puntos en #"],
+"Temporada de #":["# season","Temporada de #"],"Acaba daqui a # dias. Os # primeiros de cada categoria ganham um troféu.":["Ends in # days. The top # of each category win a trophy.","Termina en # días. Los # primeros de cada categoría ganan un trofeo."],"Acaba daqui a # dia. Os # primeiros de cada categoria ganham um troféu.":["Ends in # day. The top # of each category win a trophy.","Termina en # día. Los # primeros de cada categoría ganan un trofeo."],"# de # músicas. Joga # músicas de uma década para descobrires a tua especialidade.":["# of # songs. Play # songs from a decade to discover your speciality.","# de # canciones. Juega # canciones de una década para descubrir tu especialidad."],"# de #":["# of #","# de #"],"Acertaste":["Correct","Acertaste"],"Por categoria":["By category","Por categoría"],"#% de acertos (# de #)":["#% correct (# of #)","#% de aciertos (# de #)"],"Pontuação dos últimos jogos":["Score of recent games","Puntuación de las últimas partidas"],"Joga 5 músicas de uma década para descobrires a tua especialidade.":["Play 5 songs from a decade to discover your speciality.","Juega 5 canciones de una década para descubrir tu especialidad."],"As hipóteses aparecem depois de ouvires a música":["The choices appear after you hear the song","Las opciones aparecen después de escuchar la canción"],"Na sala, vale para todos os jogadores. Escolhes o título e o artista entre 4 opções. Cada acerto vale metade dos pontos.":["In the room, this applies to all players. You pick the title and artist from 4 options. Each correct answer is worth half the points.","En la sala, vale para todos los jugadores. Eliges el título y el artista entre 4 opciones. Cada acierto vale la mitad de los puntos."],"Na sala, vale para todos os jogadores. Escreves o título e o artista. Os pontos contam por inteiro.":["In the room, this applies to all players. You type the title and artist. Full points.","En la sala, vale para todos los jugadores. Escribes el título y el artista. Los puntos cuentan enteros."],"Todos escolhem o título e o artista entre 4 opções. Cada acerto vale metade.":["Everyone picks the title and artist from 4 options. Each correct answer is worth half.","Todos eligen el título y el artista entre 4 opciones. Cada acierto vale la mitad."],"Ligado pelo anfitrião. Todos escolhem o título e o artista entre 4 opções. Cada acerto vale metade.":["Turned on by the host. Everyone picks the title and artist from 4 options. Each correct answer is worth half.","Activado por el anfitrión. Todos eligen el título y el artista entre 4 opciones. Cada acierto vale la mitad."],"Desligado pelo anfitrião. Todos escolhem o título e o artista entre 4 opções. Cada acerto vale metade.":["Turned off by the host. Everyone picks the title and artist from 4 options. Each correct answer is worth half.","Desactivado por el anfitrión. Todos eligen el título y el artista entre 4 opciones. Cada acierto vale la mitad."],"Como respondes?":["How do you answer?","¿Cómo respondes?"],"✍️ Escrever":["✍️ Type","✍️ Escribir"],"🔘 4 hipóteses":["🔘 4 choices","🔘 4 opciones"],"Escolhes o título e o artista entre 4 opções. Cada acerto vale metade dos pontos.":["You pick the title and artist from 4 options. Each correct answer is worth half the points.","Eliges el título y el artista entre 4 opciones. Cada acierto vale la mitad de los puntos."],"Escreves o título e o artista. Os pontos contam por inteiro.":["You type the title and artist. Full points.","Escribes el título y el artista. Los puntos cuentan enteros."],"4 hipóteses: metade":["4 choices: half","4 opciones: mitad"],"Resposta mais rápida":["Fastest answer","Respuesta más rápida"],"Por década e estilo":["By decade and style","Por década y estilo"],"pontos em #":["points in #","puntos en #"],
 "Os teus troféus":["Your trophies","Tus trofeos"],"Ainda não entraste na temporada. Joga a solo e guarda o teu recorde na tabela de recordes de uma categoria.":["You haven't entered the season yet. Play solo and save your score in a category's high-score table.","Aún no has entrado en la temporada. Juega solo y guarda tu récord en la tabla de una categoría."],
 "Ganhas a jogar a solo, em desafios e nas salas online. Ficam guardadas neste aparelho.":["Earned playing solo, in challenges and in online rooms. Saved on this device.","Se ganan jugando solo, en desafíos y en salas online. Se guardan en este dispositivo."],
 "Medalha nova":["New medal","Medalla nueva"],
@@ -1656,6 +1657,7 @@ async function createRoom(){
   const pl=PLAYLISTS.find(p=>p.id===S.playlist);
   try{const r=await rpc('forty_room_create',{p_token:hofToken(),p_name:store.get('roomName',''),p_level:S.level,p_label:selLabel(S.playlist,S.genre,S.artistQ).slice(0,40),p_tracks:S.tracks.map(slim)});
     if(!r.ok){$('loading-msg').textContent=ROOM_ERR[r.error]||'Não consegui criar a sala.';$('loading-back').style.display='flex';return}
+    if(store.get('quiz',false)){try{await rpc('forty_room_host',{p_code:r.code,p_token:hofToken(),p_action:'quiz_on'})}catch(e){}}
     enterRoom(r.code);
   }catch(e){$('loading-msg').textContent='Sem ligação. Não consegui criar a sala.';$('loading-back').style.display='flex'}
 }
@@ -1818,6 +1820,8 @@ $('rbuzz-btn').onclick=async()=>{const b=$('rbuzz-btn');if(b.disabled||!R.code)r
     if(!r.ok&&r.error==='ocupado')toast('Alguém foi mais rápido!');else if(!r.ok&&r.error==='bloqueado')toast('Já falhaste esta');}catch(e){toast('Sem ligação')}
   pollRoom()};
 $('rbuzz-reveal').onclick=()=>$('room-force').onclick();
+$('lobby-quiz').onclick=async()=>{if(!R.host)return;const on=!$('lobby-quiz').classList.contains('on');$('lobby-quiz').classList.toggle('on',on);vibrate(10);store.set('quiz',on);
+  try{await rpc('forty_room_host',{p_code:R.code,p_token:hofToken(),p_action:on?'quiz_on':'quiz_off'});pollRoom()}catch(e){toast('Sem ligação')}};
 $('lobby-buzz').onclick=async()=>{if(!R.host)return;const on=!$('lobby-buzz').classList.contains('on');$('lobby-buzz').classList.toggle('on',on);vibrate(10);
   try{await rpc('forty_room_host',{p_code:R.code,p_token:hofToken(),p_action:on?'buzz_on':'buzz_off'});pollRoom()}catch(e){toast('Sem ligação')}};
 async function pollRoom(){
@@ -1839,7 +1843,7 @@ function applyRoom(st){
   if(S.me<0){toast('Já não estás nesta sala');leaveRoom();renderHome();show('home');return}
   const me=S.scores[S.me];
   if(st.phase==='lobby'){renderLobby(st);if(screen!=='lobby')show('lobby');return}
-  R.buzz=!!st.buzz;R.teams=!!st.teams;document.body.classList.toggle('rbuzz',R.buzz);
+  R.buzz=!!st.buzz;R.teams=!!st.teams;R.quiz=!!st.quiz;document.body.classList.toggle('rbuzz',R.buzz);
   if(st.phase==='play'){
     if(R.round!==st.round){R.round=st.round;S.i=st.round;S.lastResult=null;startRound();autoPlay(st.round_at)}
     if(R.buzz&&R.answered<st.round)buzzUI(st,me);
@@ -1871,6 +1875,7 @@ function renderLobby(st){
   $('lobby-tv').innerHTML=st.tv?'📺 A TV está ligada a esta sala. A música vai tocar na TV.':'📺 Têm uma TV? Abram <b>'+esc(tvHost())+'</b> no browser da TV, escolham <b>Modo TV</b> e escrevam o código <b>'+esc(st.code||R.code)+'</b>.';
   R.teams=!!st.teams;const tg=$('lobby-teams');tg.style.display='flex';tg.classList.toggle('on',R.teams);tg.disabled=!R.host;$('lobby-teams-sub').textContent=(R.host?'':(R.teams?'Ligado pelo anfitrião. ':'Desligado pelo anfitrião. '))+'Vermelha contra Azul. Os pontos de cada equipa somam-se.';
   $('lobby-teampick').style.display=R.teams?'grid':'none';if(R.teams){const mt=teamOf(S.scores[S.me]);[...$('lobby-teampick').children].forEach(x=>x.classList.toggle('on',+x.dataset.team===mt))}
+  const qz=$('lobby-quiz');qz.style.display='flex';qz.classList.toggle('on',!!st.quiz);qz.disabled=!R.host;$('lobby-quiz-sub').textContent=(R.host?'':(st.quiz?'Ligado pelo anfitrião. ':'Desligado pelo anfitrião. '))+'Todos escolhem o título e o artista entre 4 opções. Cada acerto vale metade.';
   const bz=$('lobby-buzz');bz.style.display='flex';bz.classList.toggle('on',!!st.buzz);bz.disabled=!R.host;$('lobby-buzz-sub').textContent=(R.host?'':(st.buzz?'Ligado pelo anfitrião. ':'Desligado pelo anfitrião. '))+'Quem carrega primeiro responde. Se falhar, os outros podem tentar.';
   $('lobby-start').style.display=R.host?'flex':'none';$('lobby-start').textContent='Começar · '+S.scores.length+(S.scores.length===1?' jogador':' jogadores');
   $('lobby-wait').textContent=R.host?'Quando estiverem todos, carrega em Começar.':'À espera que o anfitrião comece…';
@@ -1932,27 +1937,48 @@ $('pause').onclick=()=>{stopAudio();saveGame(S.i);renderHome();show('home');toas
 
 // ---------- round ----------
 // ---------- "4 hipóteses" answer mode: pick title and artist from 4 options each (worth half the points) ----------
-const quizOn=()=>!!store.get('quiz',false);
-let QPOOL=null;
-function qPool(){if(QPOOL)return QPOOL;QPOOL=[];const add=(a,t)=>{if(a&&t)QPOOL.push({a:a.trim(),t:t.trim()})};
-  for(const d in HITS)for(const g in HITS[d])HITS[d][g].split(';').forEach(x=>{const [a,t]=x.split('|');add(a,t)});
-  for(const k in THEMES)THEMES[k].list.forEach(h=>add(h.a,h.t));for(const a in PIMBA_HITS)PIMBA_HITS[a].forEach(t=>add(a,t));return QPOOL}
+const quizOn=()=>S.mode==='room'?!!R.quiz:!!store.get('quiz',false);
+let QPOOL=null,QPT=null;
+const qBase=s=>String(s||'').replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+-\s+.*$/,'').trim();
+const looksPT=s=>/[ãõçâêôáéíóúà]/i.test(s)||/(^|\s)(o|os|um|uma|de|da|dos|das|que|não|meu|minha|amor|para|pra|com|sem|eu|tu|na|ao|coração|saudade)(\s|$)/i.test(' '+s+' ');
+function qPool(){if(QPOOL)return QPOOL;QPOOL=[];const add=(a,t,d,g,pt)=>{if(a&&t)QPOOL.push({a:a.trim(),t:t.trim(),d:d||'',g:g||'',pt:!!pt})};
+  for(const d in HITS)for(const g in HITS[d])HITS[d][g].split(';').forEach(x=>{const [a,t]=x.split('|');add(a,t,d,g)});
+  for(const k in THEMES)THEMES[k].list.forEach(h=>add(h.a,h.t,'',k,k==='pt80'));for(const a in PIMBA_HITS)PIMBA_HITS[a].forEach(t=>add(a,t,'','pimba',1));
+  QPT=new Set();const c={};QPOOL.forEach(x=>{const k=norm(x.a);c[k]=c[k]||[0,0];c[k][1]++;if(x.pt)c[k][0]+=99;else if(looksPT(x.t))c[k][0]++});for(const k in c)if(c[k][0]*2>=c[k][1])QPT.add(k);QPOOL.forEach(x=>{x.pt=QPT.has(norm(x.a))});return QPOOL}
 function seeded(n){let x=(Number(n)||1)%2147483647;if(x<=0)x+=2147483646;return()=>(x=x*16807%2147483647)/2147483647}
-function qPick(right,cands,rnd){const seen=new Set([norm(right)]);const out=[];
-  for(const c of cands){const k=norm(c);if(c&&!seen.has(k)){seen.add(k);out.push(c)}if(out.length>=3)break}
+function qPick(right,cands,rnd){const seen=new Set([norm(right),norm(qBase(right))]);const out=[];
+  for(const c of cands){const k=norm(c),kb=norm(qBase(c));if(c&&!seen.has(k)&&!seen.has(kb)){seen.add(k);seen.add(kb);out.push(c)}if(out.length>=3)break}
   const all=[right,...out];for(let i=all.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[all[i],all[j]]=[all[j],all[i]]}return all}
+// distractors: same artist first, then same language with a similar title, then same language and era
+function qTiers(items,tiers,rnd){const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const out=[];tiers.forEach(f=>out.push(...sh(items.filter(f))));return out}
 function quizBuild(t){document.body.classList.toggle('quiz',quizOn());const qt=$('q-title'),qa=$('q-artist');qt.innerHTML='';qa.innerHTML='';qt.classList.remove('has');qa.classList.remove('has');
-  if(!quizOn()||!t||t._line)return;const rnd=seeded(t.id);
-  const others=(S.tracks||[]).filter(x=>x&&x.id!==t.id);const pool=qPool().slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const title=t.title_short||t.title;const art=t._orig||t.artist.name;
-  const tC=[...others.map(x=>x.title_short||x.title),...pool.map(x=>x.t)];
-  const aC=[...others.map(x=>t._orig?x._orig:x.artist.name),...pool.map(x=>x.a)].filter(a=>a&&(t._orig?!origMatch(a,t._orig):!artistMatch(a,t)));
+  if(!quizOn()||!t||t._line)return;const rnd=seeded(t.id),pool=qPool();
+  const title=t.title_short||t.title;const art=t._orig||t.artist.name;const an=norm(art);
+  const mine=pool.filter(x=>norm(x.a)===an);const pt=QPT.has(an)||looksPT(title)||S.playlist==='pimba'||S.playlist==='pt80';
+  const ds=new Set(mine.map(x=>x.d).filter(Boolean)),gs=new Set(mine.map(x=>x.g).filter(Boolean));
+  const words=new Set(norm(qBase(title)).split(/\s+/).filter(w=>w.length>=3));
+  const sim=x=>norm(qBase(x.t)).split(/\s+/).some(w=>words.has(w));
+  const others=(S.tracks||[]).filter(x=>x&&x.id!==t.id).map(x=>({a:x._orig||x.artist.name,t:x.title_short||x.title}));
+  others.forEach(x=>{x.pt=QPT.has(norm(x.a))||looksPT(x.t);x.d='';x.g=''});
+  const all=[...others,...pool];
+  const tTiers=[x=>norm(x.a)===an,x=>x.pt===pt&&sim(x),x=>x.pt===pt&&(ds.has(x.d)||gs.has(x.g)),x=>x.pt===pt];
+  const aTiers=[x=>x.pt===pt&&(ds.has(x.d)&&gs.has(x.g)),x=>x.pt===pt&&(ds.has(x.d)||gs.has(x.g)),x=>x.pt===pt];
+  const tC=qTiers(all,tTiers,rnd).map(x=>x.t);
+  const aC=qTiers(all.filter(x=>norm(x.a)!==an),aTiers,rnd).map(x=>x.a).filter(a=>a&&(t._orig?!origMatch(a,t._orig):!artistMatch(a,t)));
   const mk=(box,opts,inp)=>{box.innerHTML=opts.map(o=>`<button type="button" class="qopt" data-v="${esc(o)}" data-noi18n disabled>${esc(o)}</button>`).join('');box.classList.add('has');
     box.onclick=e=>{const b=e.target.closest('.qopt');if(!b||b.disabled)return;box.querySelectorAll('.qopt').forEach(x=>x.classList.toggle('sel',x===b));$(inp).value=b.dataset.v;vibrate(8);
       if($('a-title').value&&$('a-artist').value)$('answer').requestSubmit()}};
-  mk(qt,qPick(title,tC,rnd),'a-title');mk(qa,qPick(art,aC,rnd),'a-artist')}
+  mk(qt,qPick(title,tC,rnd),'a-title');mk(qa,qPick(art,aC,rnd),'a-artist');
+  // fewer than 3 other songs by this artist in our lists: ask Deezer for the artist's top songs (options only show after listening, so there is time)
+  const aid=!t._orig&&t.artist&&t.artist.id;if(!aid||mine.length>=4)return;
+  dz('/artist/'+aid+'/top?limit=25').then(r=>{if(!r||!r.data||qt.classList.contains('live')||qt.querySelector('.sel')||S.tracks[S.i]!==t)return;
+    const fromDz=r.data.filter(x=>x.id!==t.id).map(x=>x.title_short||x.title);const r2=seeded(t.id);
+    const sh=fromDz.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(r2()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
+    mk(qt,qPick(title,[...mine.map(x=>x.t),...sh,...tC],r2),'a-title');
+    if(!mine.length&&!pt&&fromDz.filter(looksPT).length*2>=fromDz.length&&fromDz.length>=3){const p2=all.filter(x=>x.pt&&norm(x.a)!==an).map(x=>x.a);const s2=p2.slice();for(let i=s2.length-1;i>0;i--){const j=Math.floor(r2()*(i+1));[s2[i],s2[j]]=[s2[j],s2[i]]}mk(qa,qPick(art,s2.filter(a=>!artistMatch(a,t)),r2),'a-artist')}}).catch(()=>{})}
 function ansModeUI(){const on=quizOn();document.querySelectorAll('[data-quiz]').forEach(b=>{const v=b.dataset.quiz==='1';b.classList.toggle('on',v===on);b.setAttribute('aria-pressed',v===on)});
-  $('ans-mode-sub').textContent=on?'Escolhes o título e o artista entre 4 opções. Cada acerto vale metade dos pontos.':'Escreves o título e o artista. Os pontos contam por inteiro.'}
+  $('ans-mode-sub').textContent=(S.mode==='room'?'Na sala, vale para todos os jogadores. ':'')+(on?'Escolhes o título e o artista entre 4 opções. Cada acerto vale metade dos pontos.':'Escreves o título e o artista. Os pontos contam por inteiro.')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-quiz]');if(!b)return;store.set('quiz',b.dataset.quiz==='1');vibrate(8);ansModeUI()});
 function startRound(){
   stopAudio();stopClock();
