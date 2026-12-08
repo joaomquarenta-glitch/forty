@@ -1361,8 +1361,8 @@ const era=$('era'),ex=era.getContext('2d');let ERA=null,ERA_SHOWN=null,eraSeed=[
 function sizeEra(){const d=Math.min(DPR,1.5);era.width=Math.ceil(innerWidth*d);era.height=Math.ceil(innerHeight*d)}sizeEra();addEventListener('resize',sizeEra);
 const ERA_OF={'Anos 60':'60s','Anos 70':'70s','Anos 80':'80s','Anos 80 PT':'80s','Anos 90':'90s','Anos 2000':'00s','Anos 2010':'10s','Anos 2020':'20s'};
 function eraOf(t){if(!t)return null;if(ERA_OF[t._decade])return ERA_OF[t._decade];const d=DECADES.find(x=>x.id===S.playlist);if(d)return d.id;if(S.playlist==='top')return '20s';if(S.playlist==='pt80')return '80s';return null}
-const ERA_MOODS={'60s':['#FF7A00','#FF3D9A','#FFD400','#2A0A3A'],'70s':['#E8751A','#B8452A','#F2A541','#2A1206'],'80s':['#FF2E88','#7B2CFF','#00E5FF','#12002A'],'90s':['#00C9B7','#7B5CFF','#FF4FA3','#0D1030'],
-  '00s':['#2E8BFF','#9AD8FF','#C9D6E8','#06142E'],'10s':['#DD2A7B','#8134AF','#F58529','#160A2A'],'20s':['#00F0FF','#FF00C8','#7B2CFF','#05030F']};
+const ERA_MOODS={'60s':['#C45A00','#B8287A','#A88C00','#1E0629'],'70s':['#E8751A','#B8452A','#F2A541','#2A1206'],'80s':['#FF2E88','#7B2CFF','#00E5FF','#12002A'],'90s':['#00C9B7','#7B5CFF','#FF4FA3','#0D1030'],
+  '00s':['#2E8BFF','#9AD8FF','#C9D6E8','#06142E'],'10s':['#A51F5C','#6A2A92','#B8621E','#120822'],'20s':['#00F0FF','#FF00C8','#7B2CFF','#05030F']};
 function setEra(e){if(xmasOn()||theme()==='light')e=null;if(e===ERA)return;ERA=e;era.classList.toggle('on',!!e);
   if(e){ERA_SHOWN=e;let x=7;const r=()=>(x=x*16807%2147483647)/2147483647;eraSeed=Array.from({length:40},()=>[r(),r(),r(),r()])}}
 let noiseC=null,noiseF=0;
