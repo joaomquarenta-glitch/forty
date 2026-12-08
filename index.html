@@ -577,7 +577,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Décadas com estilo · v98</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Parede de capas · v99</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -2238,7 +2238,7 @@ function startRound(){
   else{$('answer').style.display='flex';$('answering').style.display='none'}
   $('pause').style.display=S.mode==='room'||S.challenge?'none':'';$('room-wait').style.display='none';$('rbuzz').style.display='none';
   saveGame(S.i);hintUI();
-  show('round');setEra(eraOf(t));if(ERA)moodFor('round',ERA_MOODS[ERA]);
+  show('round');
   if(lyr)afterListen();
 }
 // the answer fields only open once the excerpt has finished playing
