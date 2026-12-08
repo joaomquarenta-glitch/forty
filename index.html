@@ -562,7 +562,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Mais contraste · v96</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Respostas mais justas · v97</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
 </section>
@@ -1159,6 +1159,21 @@ function similar(ans,target){
   if(t.includes(a)&&a.length>=Math.max(3,t.length*0.6))return true;
   return 1-lev(sa,st)/Math.max(sa.length,st.length)>=0.78;
 }
+// titles: every word must be there (a typo per word is fine), numbers may be written in words, parentheses are ignored
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,hundred:100,
+  um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezasseis:16,dezesseis:16,dezassete:17,dezessete:17,dezoito:18,dezanove:19,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,cem:100,
+  uno:1,dos:2,cuatro:4,siete:7,ocho:8,nueve:9,diez:10};
+function normT(s){return String(s||'').replace(/['’`´]/g,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s-\s.*$/,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ')
+  .split(/\s+/).filter(Boolean).map(w=>w in NUMW?String(NUMW[w]):w).join(' ')}
+function titleMatch(ans,target){
+  const a=normT(ans),t=normT(target);if(!a||!t)return false;if(a===t)return true;
+  const sa=a.replace(/ /g,''),st=t.replace(/ /g,'');if(sa===st)return true;
+  if(st.length>=4&&sa.includes(st))return true;
+  const aw=a.split(' ');
+  const srt=x=>[...x].sort().join('');const has=w=>aw.some(x=>x===w||(w.length>=4&&lev(x,w)<=1)||(w.length>=4&&x.length===w.length&&srt(x)===srt(w))||(w.length>=8&&lev(x,w)<=2))||(w.length>=3&&sa.includes(w));
+  if(!t.split(' ').every(has))return false;
+  return 1-lev(sa,st)/Math.max(sa.length,st.length)>=0.78}
 function artistMatch(ans,track){
   const names=[track.artist.name].concat(track.artist.name.split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?|\be\b|\band\b)\s*/i));
   (track.contributors||[]).forEach(c=>names.push(c.name));
@@ -2251,7 +2266,7 @@ function micStop(){micOn=false;$('mic').classList.remove('on');$('mic-lbl').text
 const JOIN=/^(de|da|do|das|dos|by|por|e|dos|from|-)$/;
 function splitSpoken(txt,t){
   const w=txt.trim().split(/\s+/).filter(Boolean);if(!w.length)return null;
-  const okT=x=>t&&(similar(x,t.title_short||t.title)||similar(x,t.title));
+  const okT=x=>t&&(titleMatch(x,t.title_short||t.title)||titleMatch(x,t.title));
   const okA=x=>t&&(t._orig?origMatch(x,t._orig):artistMatch(x,t));
   let best={sc:-1,ti:txt,ar:''};
   for(let i=0;i<=w.length;i++){
@@ -2373,7 +2388,7 @@ function evaluate(gaveUp){
   closeSugg();stopClock();
   const t=S.current,L=lvl();
   const tv=$('a-title').value;
-  const tOk=!gaveUp&&(similar(tv,t.title_short||t.title)||similar(tv,t.title));
+  const tOk=!gaveUp&&(titleMatch(tv,t.title_short||t.title)||titleMatch(tv,t.title));
   const aOk=!gaveUp&&(t._orig?origMatch($('a-artist').value,t._orig):artistMatch($('a-artist').value,t));
   const lOk=!gaveUp&&!!t._next&&lyricMatch($('a-lyric').value,t._next);
   const who=S.mode==='solo'?0:S.mode==='room'?S.me:S.answerer;
