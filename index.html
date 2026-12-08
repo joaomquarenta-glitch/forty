@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120B2E">
 <link rel="icon" type="image/png" href="/icon-192.png">
@@ -534,6 +535,11 @@ p{margin:0}
 .fps.on{display:block}
 .sr{position:absolute;left:-9999px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rv-mine{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(10,6,30,.45);border:1px solid rgba(255,255,255,.14)}
+.rv-mine-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.rv-mine-r{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:baseline;font-size:16px}
+.rv-mine-r .k{font-size:13px;opacity:.7}.rv-mine-r b{font-weight:600;word-break:break-word}
+.rv-mine-r i{font-style:normal;font-weight:800;font-size:18px}.rv-mine-r.ok i{color:#C4FF4D}.rv-mine-r.no i{color:#FF7A9C}.rv-mine-r.no b{text-decoration:line-through;text-decoration-color:rgba(255,122,156,.8)}.rv-mine-r.none b{opacity:.5}
 </style>
 </head>
 <body>
@@ -579,7 +585,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Bilhete · v101</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Sem tradução automática · v102</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
   <p class="legal"><span>Excertos de 30 s fornecidos por <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a></span><span aria-hidden="true">·</span><button type="button" data-goto="privacy">Privacidade</button></p>
@@ -700,6 +706,7 @@ p{margin:0}
       <span class="muted" style="font-size:17px" id="rv-artist" data-noi18n></span>
       <p id="rv-lyric" style="display:none;margin:8px 0 0;font-size:15px;line-height:1.4"></p>
       <p id="rv-stat" class="rv-stat"></p>
+      <div id="rv-mine" class="rv-mine" style="display:none"></div>
     </div>
     <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="points" id="rv-points"></span><span class="muted" style="font-size:13px" id="rv-calc"></span></div>
     <div class="parts" id="rv-parts"></div>
@@ -1086,7 +1093,7 @@ const I18N={
 "🗑️ Apagar os meus dados":["🗑️ Delete my data","🗑️ Borrar mis datos"],"A apagar…":["Deleting…","Borrando…"],"Dados apagados":["Data deleted","Datos borrados"],"Não consegui ligar ao servidor. Tenta outra vez.":["Couldn't reach the server. Try again.","No pude conectar con el servidor. Inténtalo de nuevo."],
 "Apagar os teus dados? O teu nome passa a \"(apagado)\" nos recordes, salas e torneios, e os dados deste telemóvel são apagados. Não dá para desfazer.":["Delete your data? Your name becomes \"(deleted)\" in high scores, rooms and tournaments, and this phone's data is erased. This can't be undone.","¿Borrar tus datos? Tu nombre pasa a \"(borrado)\" en récords, salas y torneos, y se borran los datos de este móvil. No se puede deshacer."],
 "Atualizado a 8 de dezembro de 2026.":["Updated 8 December 2026.","Actualizado el 8 de diciembre de 2026."],
-"BILHETE · ADMITE 1":["TICKET · ADMIT ONE", "ENTRADA · VÁLIDA PARA 1"],"Noite de Música":["Music Night", "Noche de Música"],"Vencedor":["Winner", "Ganador"],"Nome":["Name", "Nombre"],"Data":["Date", "Fecha"],"Sequência":["Streak", "Racha"],"Lugar":["Seat", "Puesto"],"Setlist":["Setlist", "Setlist"],"Pódio":["Podium", "Podio"],"LENDA":["LEGEND", "LEYENDA"],"FÃ":["FAN", "FAN"],"ESTREIA":["DEBUT", "DEBUT"],"ADMITIDO":["ADMITTED", "ADMITIDO"],"Para a próxima acerto mais!":["Next time I will get more!", "¡La próxima acierto más!"],"Eu":["Me", "Yo"],"FEV":["FEB", "FEB"],"ABR":["APR", "ABR"],"MAI":["MAY", "MAY"],"AGO":["AUG", "AGO"],"SET":["SEP", "SEP"],"OUT":["OCT", "OCT"],"DEZ":["DEC", "DIC"],"Seguinte":["Next","Siguiente"],"Saltar":["Skip","Saltar"],"Começar a jogar":["Start playing","Empezar a jugar"],"Como se joga":["How to play","Cómo se juega"],"rapidez":["speed","rapidez"],"sequência x#":["streak x#","racha x#"],"pista −#%":["hint −#%","pista −#%"],
+"BILHETE · ADMITE 1":["TICKET · ADMIT ONE", "ENTRADA · VÁLIDA PARA 1"],"Noite de Música":["Music Night", "Noche de Música"],"Vencedor":["Winner", "Ganador"],"Nome":["Name", "Nombre"],"Data":["Date", "Fecha"],"Sequência":["Streak", "Racha"],"Lugar":["Seat", "Puesto"],"Setlist":["Setlist", "Setlist"],"Pódio":["Podium", "Podio"],"LENDA":["LEGEND", "LEYENDA"],"FÃ":["FAN", "FAN"],"ESTREIA":["DEBUT", "DEBUT"],"ADMITIDO":["ADMITTED", "ADMITIDO"],"Para a próxima acerto mais!":["Next time I will get more!", "¡La próxima acierto más!"],"Eu":["Me", "Yo"],"FEV":["FEB", "FEB"],"ABR":["APR", "ABR"],"MAI":["MAY", "MAY"],"AGO":["AUG", "AGO"],"SET":["SEP", "SEP"],"OUT":["OCT", "OCT"],"DEZ":["DEC", "DIC"],"Não escreveste nenhuma resposta":["You didn't type an answer", "No escribiste ninguna respuesta"],"A tua resposta":["Your answer", "Tu respuesta"],"# respondeu":["# answered", "# respondió"],"Seguinte":["Next","Siguiente"],"Saltar":["Skip","Saltar"],"Começar a jogar":["Start playing","Empezar a jugar"],"Como se joga":["How to play","Cómo se juega"],"rapidez":["speed","rapidez"],"sequência x#":["streak x#","racha x#"],"pista −#%":["hint −#%","pista −#%"],
 "Sequência de ##":["Streak of ##","Racha de ##"],"Cover":["Cover","Cover"],"Covers":["Covers","Covers"],"Pimba":["Pimba","Pimba"],
 "# jogadores":["# players","# jugadores"],"Fiz # pontos no FORTY!":["I scored # points on FORTY!","¡Hice # puntos en FORTY!"],"# ganhou com # pontos no FORTY!":["# won with # points on FORTY!","¡# ganó con # puntos en FORTY!"],"Modo festa · # jogadores":["Party mode · # players","Modo fiesta · # jugadores"],"Empate a zero!":["Nil-nil draw!","¡Empate a cero!"],"# · #":["# · #","# · #"],"# jogador":["# player","# jugador"],"# jogos":["# games","# partidas"],"# jogo":["# game","# partida"]
 };
@@ -2525,7 +2532,7 @@ function evaluate(gaveUp){
     p.score+=pts;if(S.mode!=='party')gotAdd(S.current,pts);
   }
   if(S.survival&&!pts){S.lives--;vibrate([60,40,60])}
-  S.lastResult={tOk,aOk,lOk,pts,base,parts,calc,who,gaveUp};
+  S.lastResult={tOk,aOk,lOk,pts,base,parts,calc,who,gaveUp,yt:$('a-title').value,ya:$('a-artist').value,yl:$('a-lyric').value};
   if(S.mode!=='party'&&!S.training&&S.current&&S.current.id&&!S.current._line)songStat(S.current.id,pts>0);
   if(S.mode==='solo'||S.mode==='room'){medalsRound(p,L,S.lastResult);profRound(p,S.lastResult)}
   if(S.mode==='party'&&gaveUp)S.scores.forEach(s=>s.streak=0);
@@ -2570,6 +2577,7 @@ function reveal(){
   else{v.style.background='rgba(255,255,255,.9)';v.style.color='#0E0A24';v.textContent=r.gaveUp?'A resposta era…':'Não foi desta'}
   $('rv-title').textContent=t.title_short||t.title;
   $('rv-artist').textContent=t._orig?'Original: '+t._orig+' · versão de '+t.artist.name:t.artist.name+(t._decade?' · '+t._decade:(t.album&&t.album.title?' · '+t.album.title:''));
+  mineShow(t,r);
   const rl=$('rv-lyric');if(t._next){rl.style.display='';rl.textContent='“'+t._line+' / '+t._next+'”'}else rl.style.display='none';
   $('rv-points').style.color='';
   countUp($('rv-points'),r.pts);
@@ -2589,6 +2597,13 @@ function reveal(){
   audio.currentTime=0;audio.play().then(()=>setToggle(true)).catch(()=>setToggle(false));
   const tick=()=>{$('rv-bar').style.transform=`scaleX(${audio.duration?audio.currentTime/audio.duration:0})`;barRAF=requestAnimationFrame(tick)};cancelAnimationFrame(barRAF);tick();
 }
+function mineShow(t,r){const box=$('rv-mine');const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const g=k=>{const v=r&&r[k]!=null?r[k]:($({yt:'a-title',ya:'a-artist',yl:'a-lyric'}[k])||{}).value;return (v||'').trim()};
+  if(S.mode==='party'&&!(r&&r.who>=0)){box.style.display='none';return}
+  const rows=[...(t._next?[['Letra',g('yl'),r&&r.lOk]]:[]),['Título',g('yt'),r&&r.tOk],[t._orig?'Original':'Artista',g('ya'),r&&r.aOk]];
+  if(rows.every(x=>!x[1])){box.innerHTML=`<span class="rv-mine-h">${tr('Não escreveste nenhuma resposta')}</span>`;box.style.display='';return}
+  box.innerHTML=`<span class="rv-mine-h">${tr(S.mode==='party'?S.scores[r.who].name+' respondeu':'A tua resposta')}</span>`+rows.map(([k,v,ok])=>`<div class="rv-mine-r ${v?(ok?'ok':'no'):'none'}"><span class="k">${tr(k)}</span><b data-noi18n>${v?esc(v):'—'}</b><i aria-hidden="true">${v?(ok?'✓':'✗'):''}</i></div>`).join('');
+  box.style.display=''}
 function countUp(el,to,pre){
   pre=pre??'+';if(!to){el.textContent=pre+'0';el.style.color='var(--muted)';return}
   const t0=performance.now(),d=900;
