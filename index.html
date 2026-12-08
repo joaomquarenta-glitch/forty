@@ -579,7 +579,7 @@ p{margin:0}
     <div class="glass stat"><span>Maior sequência</span><b id="best-streak">0</b></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px">
-    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Privacidade · v100</p>
+    <p class="muted" id="app-version" data-noi18n style="margin:0;font-size:12px">Versão 8 dez · Bilhete · v101</p>
     <button type="button" class="chip" id="upd" style="font-size:12px;padding:6px 12px">Atualizar</button>
   </div>
   <p class="legal"><span>Excertos de 30 s fornecidos por <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a></span><span aria-hidden="true">·</span><button type="button" data-goto="privacy">Privacidade</button></p>
@@ -1086,7 +1086,7 @@ const I18N={
 "🗑️ Apagar os meus dados":["🗑️ Delete my data","🗑️ Borrar mis datos"],"A apagar…":["Deleting…","Borrando…"],"Dados apagados":["Data deleted","Datos borrados"],"Não consegui ligar ao servidor. Tenta outra vez.":["Couldn't reach the server. Try again.","No pude conectar con el servidor. Inténtalo de nuevo."],
 "Apagar os teus dados? O teu nome passa a \"(apagado)\" nos recordes, salas e torneios, e os dados deste telemóvel são apagados. Não dá para desfazer.":["Delete your data? Your name becomes \"(deleted)\" in high scores, rooms and tournaments, and this phone's data is erased. This can't be undone.","¿Borrar tus datos? Tu nombre pasa a \"(borrado)\" en récords, salas y torneos, y se borran los datos de este móvil. No se puede deshacer."],
 "Atualizado a 8 de dezembro de 2026.":["Updated 8 December 2026.","Actualizado el 8 de diciembre de 2026."],
-"Seguinte":["Next","Siguiente"],"Saltar":["Skip","Saltar"],"Começar a jogar":["Start playing","Empezar a jugar"],"Como se joga":["How to play","Cómo se juega"],"rapidez":["speed","rapidez"],"sequência x#":["streak x#","racha x#"],"pista −#%":["hint −#%","pista −#%"],
+"BILHETE · ADMITE 1":["TICKET · ADMIT ONE", "ENTRADA · VÁLIDA PARA 1"],"Noite de Música":["Music Night", "Noche de Música"],"Vencedor":["Winner", "Ganador"],"Nome":["Name", "Nombre"],"Data":["Date", "Fecha"],"Sequência":["Streak", "Racha"],"Lugar":["Seat", "Puesto"],"Setlist":["Setlist", "Setlist"],"Pódio":["Podium", "Podio"],"LENDA":["LEGEND", "LEYENDA"],"FÃ":["FAN", "FAN"],"ESTREIA":["DEBUT", "DEBUT"],"ADMITIDO":["ADMITTED", "ADMITIDO"],"Para a próxima acerto mais!":["Next time I will get more!", "¡La próxima acierto más!"],"Eu":["Me", "Yo"],"FEV":["FEB", "FEB"],"ABR":["APR", "ABR"],"MAI":["MAY", "MAY"],"AGO":["AUG", "AGO"],"SET":["SEP", "SEP"],"OUT":["OCT", "OCT"],"DEZ":["DEC", "DIC"],"Seguinte":["Next","Siguiente"],"Saltar":["Skip","Saltar"],"Começar a jogar":["Start playing","Empezar a jugar"],"Como se joga":["How to play","Cómo se juega"],"rapidez":["speed","rapidez"],"sequência x#":["streak x#","racha x#"],"pista −#%":["hint −#%","pista −#%"],
 "Sequência de ##":["Streak of ##","Racha de ##"],"Cover":["Cover","Cover"],"Covers":["Covers","Covers"],"Pimba":["Pimba","Pimba"],
 "# jogadores":["# players","# jugadores"],"Fiz # pontos no FORTY!":["I scored # points on FORTY!","¡Hice # puntos en FORTY!"],"# ganhou com # pontos no FORTY!":["# won with # points on FORTY!","¡# ganó con # puntos en FORTY!"],"Modo festa · # jogadores":["Party mode · # players","Modo fiesta · # jugadores"],"Empate a zero!":["Nil-nil draw!","¡Empate a cero!"],"# · #":["# · #","# · #"],"# jogador":["# player","# jugador"],"# jogos":["# games","# partidas"],"# jogo":["# game","# partida"]
 };
@@ -2955,18 +2955,95 @@ async function shDraw(withCovers){
   x.font='600 34px Inter, sans-serif';x.fillStyle='#fff';x.fillText('Consegues fazer melhor?',130,fy+26);
   x.textAlign='right';x.font='700 30px Sora, sans-serif';x.fillStyle=A;x.fillText('forty-sigma.vercel.app',W-130,fy+26);x.textAlign='left';
   return new Promise(r=>{try{c.toBlob(b=>r({blob:b,canvas:c}),'image/png')}catch(e){r(null)}})}
+// ---------- concert-ticket result image ----------
+async function tkDraw(withCovers){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');{const ft=x.fillText.bind(x),mt=x.measureText.bind(x);x.fillText=(t,...a)=>ft(tr(t),...a);x.measureText=t=>mt(tr(t))}
+  const cs=getComputedStyle(document.documentElement);const A=(cs.getPropertyValue('--accent')||'#C4FF4D').trim(),B=(cs.getPropertyValue('--accent2')||'#58E9FF').trim();
+  try{await document.fonts.load('700 100px Sora');await document.fonts.load('600 40px Inter')}catch(e){}
+  const solo=S.mode==='solo';const me=S.scores[solo?0:S.me]||S.scores[0];
+  const ranked=[...S.scores].sort((a,b)=>b.score-a.score);const hero=S.mode==='party'?ranked[0]:me;
+  const got=gotList().slice().sort((a,b)=>b.pts-a.pts);
+  const covers=withCovers?await Promise.all(got.slice(0,4).map(g=>shLoad(g.c))):[];
+  const poster=covers.find(Boolean)||null;
+  // night background with the best cover blurred behind
+  x.fillStyle='#0B0820';x.fillRect(0,0,W,H);
+  if(poster){x.save();x.filter='blur(40px) saturate(1.3)';x.globalAlpha=.55;x.drawImage(poster,-200,-200,W+400,H+400);x.restore()}
+  const g1=x.createRadialGradient(150,120,0,150,120,700);g1.addColorStop(0,A+'44');g1.addColorStop(1,'transparent');x.fillStyle=g1;x.fillRect(0,0,W,H);
+  const g2=x.createRadialGradient(960,1250,0,960,1250,700);g2.addColorStop(0,B+'44');g2.addColorStop(1,'transparent');x.fillStyle=g2;x.fillRect(0,0,W,H);
+  // ticket geometry (slightly tilted, with a shadow)
+  const TX=100,TY=70,TW=880,TH=1220,R=34,PY=TY+1040,NR=34;
+  x.save();x.translate(W/2,H/2);x.rotate(-.025);x.translate(-W/2,-H/2);
+  const shape=()=>{x.beginPath();x.moveTo(TX+R,TY);x.lineTo(TX+TW-R,TY);x.arcTo(TX+TW,TY,TX+TW,TY+R,R);x.lineTo(TX+TW,PY-NR);x.arc(TX+TW,PY,NR,-Math.PI/2,Math.PI/2,true);
+    x.lineTo(TX+TW,TY+TH-R);x.arcTo(TX+TW,TY+TH,TX+TW-R,TY+TH,R);x.lineTo(TX+R,TY+TH);x.arcTo(TX,TY+TH,TX,TY+TH-R,R);x.lineTo(TX,PY+NR);x.arc(TX,PY,NR,Math.PI/2,-Math.PI/2,true);
+    x.lineTo(TX,TY+R);x.arcTo(TX,TY,TX+R,TY,R);x.closePath()};
+  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=60;x.shadowOffsetY=30;shape();x.fillStyle='#F6F1E7';x.fill();x.restore();
+  x.save();shape();x.clip();
+  // paper grain
+  x.globalAlpha=.035;x.fillStyle='#000';for(let i=0;i<1400;i++){x.fillRect(TX+Math.random()*TW,TY+Math.random()*TH,2,2)}x.globalAlpha=1;
+  // poster band
+  const BY=TY,BH=300;
+  if(poster){x.save();x.beginPath();x.rect(TX,BY,TW,BH);x.clip();x.filter='saturate(1.2)';x.drawImage(poster,TX,BY-(TW-BH)/2,TW,TW);x.restore()}
+  else{const gg=x.createLinearGradient(TX,BY,TX+TW,BY+BH);gg.addColorStop(0,'#2A1B5E');gg.addColorStop(1,'#120C2E');x.fillStyle=gg;x.fillRect(TX,BY,TW,BH)}
+  const sh=x.createLinearGradient(0,BY,0,BY+BH);sh.addColorStop(0,'rgba(11,8,32,.15)');sh.addColorStop(1,'rgba(11,8,32,.88)');x.fillStyle=sh;x.fillRect(TX,BY,TW,BH);
+  // holographic strip under the poster
+  const hg=x.createLinearGradient(TX,0,TX+TW,0);hg.addColorStop(0,A);hg.addColorStop(.35,B);hg.addColorStop(.7,'#A98BFF');hg.addColorStop(1,A);x.fillStyle=hg;x.fillRect(TX,BY+BH,TW,14);
+  x.fillStyle='#fff';x.font='700 30px Sora, sans-serif';x.fillText('F O R T Y',TX+50,BY+70);
+  x.textAlign='right';x.font='600 22px Inter, sans-serif';x.fillStyle='rgba(255,255,255,.8)';x.fillText('BILHETE · ADMITE 1',TX+TW-50,BY+68);x.textAlign='left';
+  x.font='800 76px Sora, sans-serif';x.fillStyle='#fff';x.fillText(shFit(x,'Noite de Música',TW-100),TX+46,BY+BH-110);
+  const sub=(S.mode==='room'?(S.roomLabel||'Sala online'):selLabel(S.playlist,S.genre,S.artistQ));
+  x.font='600 32px Inter, sans-serif';x.fillStyle=A;x.fillText(shFit(x,sub+' · '+lvl().name,TW-100),TX+50,BY+BH-52);
+  // fields
+  const ink='#17132E',soft='rgba(23,19,46,.55)';
+  const d=new Date();const MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  const dt=d.getDate()+' '+tr(MES[d.getMonth()])+' '+d.getFullYear();
+  const lab=(t,X,Y)=>{x.font='700 20px Inter, sans-serif';x.fillStyle=soft;x.fillText(tr(t).toUpperCase(),X,Y)};
+  let y=BY+BH+84;
+  lab(S.mode==='party'?'Vencedor':'Nome',TX+50,y);lab('Data',TX+560,y);
+  x.font='700 46px Sora, sans-serif';x.fillStyle=ink;x.fillText(shFit(x,hero.name==='Tu'?tr('Eu'):hero.name,470),TX+50,y+52);x.fillText(dt,TX+560,y+52);
+  y+=120;lab('Pontos',TX+50,y);
+  x.font='800 130px Sora, sans-serif';const sc=fmt(hero.score);const gs=x.createLinearGradient(TX+50,0,TX+50+x.measureText(sc).width,0);gs.addColorStop(0,'#5B2BE0');gs.addColorStop(1,'#E0337A');x.fillStyle=gs;x.fillText(sc,TX+42,y+126);
+  // round 'admitted' stamp beside the score
+  {const cx=TX+TW-170,cy=y+60;x.save();x.translate(cx,cy);x.rotate(.22);x.globalAlpha=.85;x.strokeStyle='#E0337A';x.fillStyle='#E0337A';
+   x.lineWidth=6;x.beginPath();x.arc(0,0,108,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,92,0,7);x.stroke();
+   x.textAlign='center';x.font='800 34px Sora, sans-serif';x.fillText(tr(hero.hits>=S.totalRounds*.7?'LENDA':hero.hits>=S.totalRounds*.4?'FÃ':'ESTREIA').toUpperCase(),0,12);
+   x.font='700 18px Inter, sans-serif';x.fillText('★ ★ ★',0,-34);x.fillText(tr('ADMITIDO'),0,50);x.textAlign='left';x.restore()}
+  // seat row like a real ticket
+  y+=186;const rank=ranked.indexOf(hero)+1;
+  const seat=[['Acertos',hero.hits+'/'+S.totalRounds],['Sequência',String(hero.best)],['Lugar',solo?'VIP':rank+'º']];
+  const cw=(TW-100)/3;seat.forEach((s,i)=>{const X=TX+50+i*cw;if(i){x.strokeStyle='rgba(23,19,46,.15)';x.lineWidth=2;x.beginPath();x.moveTo(X-20,y-24);x.lineTo(X-20,y+58);x.stroke()}
+    lab(s[0],X,y);x.font='700 44px Sora, sans-serif';x.fillStyle=ink;x.fillText(s[1],X,y+50)});
+  // setlist (songs guessed)
+  y+=124;lab(S.mode==='party'?'Pódio':'Setlist',TX+50,y);y+=14;
+  const list=S.mode==='party'?ranked.slice(0,3).map((p,i)=>({t:(i+1)+'º '+p.name,a:fmt(p.score)+' '+tr('pontos')})):got.slice(0,3);
+  if(!list.length){x.font='500 30px Inter, sans-serif';x.fillStyle=soft;x.fillText('Para a próxima acerto mais!',TX+50,y+40)}
+  list.forEach((g,i)=>{const Y=y+i*56+8,X=TX+50;const im=S.mode==='party'?null:covers[i];
+    if(im){x.save();shRR(x,X,Y,44,44,8);x.clip();x.drawImage(im,X,Y,44,44);x.restore()}else{x.fillStyle=S.mode==='party'?(ranked[i].color||A):'#5B2BE0';shRR(x,X,Y,44,44,8);x.fill()}
+    x.font='700 30px Inter, sans-serif';x.fillStyle=ink;const t=shFit(x,g.t||'',480);x.fillText(t,X+64,Y+32);
+    const tw=x.measureText(t).width;x.font='500 26px Inter, sans-serif';x.fillStyle=soft;x.fillText(shFit(x,'· '+(g.a||''),TW-180-tw),X+64+tw+12,Y+32)});
+  // perforation
+  x.setLineDash([4,12]);x.lineCap='round';x.strokeStyle='rgba(23,19,46,.35)';x.lineWidth=4;x.beginPath();x.moveTo(TX+NR+12,PY);x.lineTo(TX+TW-NR-12,PY);x.stroke();x.setLineDash([]);
+  // stub: barcode + link
+  let seed=0;const key=hero.name+sc+dt;for(const ch of key)seed=(seed*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  let bx=TX+50;const by=PY+44;x.fillStyle=ink;while(bx<TX+360){const w=1+Math.floor(rnd()*4)*2;x.fillRect(bx,by,w,96);bx+=w+2+Math.floor(rnd()*3)*2}
+  const code='FRT-'+(seed%1e6).toString().padStart(6,'0');
+  x.font='600 22px ui-monospace, Menlo, monospace';x.fillStyle=soft;x.fillText(code,TX+50,by+130);
+  x.textAlign='right';x.font='700 34px Sora, sans-serif';x.fillStyle=ink;x.fillText('Consegues fazer melhor?',TX+TW-50,by+44);
+  x.font='700 30px Inter, sans-serif';x.fillStyle='#5B2BE0';x.fillText('forty-sigma.vercel.app',TX+TW-50,by+94);x.textAlign='left';
+  x.restore();x.restore();
+  return new Promise(r=>{try{c.toBlob(b=>r({blob:b,canvas:c}),'image/png')}catch(e){r(null)}})}
 async function shareImage(btn){
   if(btn){btn.disabled=true;btn.querySelector('span').textContent='A preparar a imagem…'}
-  let res=null;try{res=await shDraw(true)}catch(e){}
-  if(!res||!res.blob){try{res=await shDraw(false)}catch(e){}}
+  let res=null;try{res=await tkDraw(true)}catch(e){}
+  if(!res||!res.blob){try{res=await tkDraw(false)}catch(e){}}
   if(btn){btn.disabled=false;btn.querySelector('span').textContent='Partilhar imagem'}
   if(!res||!res.blob){toast('Não consegui criar a imagem.');return}
-  const file=new File([res.blob],'forty-resultado.png',{type:'image/png'});
+  const file=new File([res.blob],'forty-bilhete.png',{type:'image/png'});
   const me=S.scores[S.mode==='solo'?0:S.me]||S.scores[0];
   const top=[...S.scores].sort((a,b)=>b.score-a.score)[0];
   const text=tr(S.mode==='party'?top.name+' ganhou com '+fmt(top.score)+' pontos no FORTY!':'Fiz '+fmt(me.score)+' pontos no FORTY!')+' '+tr('Consegues fazer melhor?')+' 🎵 '+location.origin;
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'FORTY',text});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(res.blob);a.download='forty-resultado.png';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(res.blob);a.download='forty-bilhete.png';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Imagem guardada nas transferências')}
 $('res-img').onclick=()=>shareImage($('res-img'));
 // ---------- tournaments between friends (weekly, sum of the 5 best games) ----------
